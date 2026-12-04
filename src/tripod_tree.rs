@@ -327,7 +327,7 @@ impl<'brand, T> TripodTree<'brand, T> {
 
         //  Full Range, well that's easy.
         if range.start == 0 && range.end == length {
-            return mem::replace(self, TripodTree::new());
+            return core::mem::take(self);
         }
 
         //  Until the end.
@@ -355,6 +355,7 @@ impl<'brand, T> TripodTree<'brand, T> {
     }
 
     //  Internal; constructs a Range<usize> suitable for the tree.
+    #[allow(clippy::wrong_self_convention)]
     fn into_range<R>(&self, range: R, token: &GhostToken<'brand>) -> Range<usize>
     where
         R: RangeBounds<usize>,
@@ -403,8 +404,8 @@ impl<'brand, T> TripodTree<'brand, T> {
     fn from_quarter(node: QuarterNodePtr<'brand, T>, token: &GhostToken<'brand>) -> Self {
         let _node = node.borrow(token);
         debug_assert!(_node.up.is_none());
-        debug_assert!(_node.is_aliased(_node.left.as_ref().map(|node| &**node)));
-        debug_assert!(_node.is_aliased(_node.right.as_ref().map(|node| &**node)));
+        debug_assert!(_node.is_aliased(_node.left.as_deref()));
+        debug_assert!(_node.is_aliased(_node.right.as_deref()));
 
         Self { root: Some(node) }
     }
@@ -463,7 +464,7 @@ impl<'brand, T> TripodTree<'brand, T> {
         let root = self.root.as_ref()?;
 
         let mut cursor = GhostCursor::new(token, Some(root));
-        while let Ok(_) = cursor.move_mut(Node::left) {}
+        while cursor.move_mut(Node::left).is_ok() {}
 
         cursor.into_inner().map(|node| &mut node.value)
     }
@@ -478,7 +479,7 @@ impl<'brand, T> TripodTree<'brand, T> {
         let root = self.root.as_ref()?;
 
         let mut cursor = GhostCursor::new(token, Some(root));
-        while let Ok(_) = cursor.move_mut(Node::right) {}
+        while cursor.move_mut(Node::right).is_ok() {}
 
         cursor.into_inner().map(|node| &mut node.value)
     }
@@ -607,7 +608,7 @@ impl<'brand, T> Node<'brand, T> {
 
     //  Internal; returns a reference to the up node, if any.
     fn up(&self) -> Option<&GhostNode<'brand, T>> {
-        let result = self.up.as_ref().map(|node| &**node);
+        let result = self.up.as_deref();
         debug_assert!(!self.is_aliased(result), "self.up never aliases itself");
         result
     }
@@ -615,23 +616,17 @@ impl<'brand, T> Node<'brand, T> {
     //  Internal; returns a reference to the left node, if any.
     fn left(&self) -> Option<&GhostNode<'brand, T>> {
         //  In practice, the `self.left` is not, typically, empty, although this property can be violated during manipulations.
-        let result = self.left.as_ref().map(|node| &**node);
-        if self.is_aliased(result) {
-            None
-        } else {
-            result
-        }
+        let result = self.left.as_deref();
+
+        if self.is_aliased(result) { None } else { result }
     }
 
     //  Internal; returns a reference to the right node, if any.
     fn right(&self) -> Option<&GhostNode<'brand, T>> {
         //  In practice, the `self.right` is not, typically, empty, although this property can be violated during manipulations.
-        let result = self.right.as_ref().map(|node| &**node);
-        if self.is_aliased(result) {
-            None
-        } else {
-            result
-        }
+        let result = self.right.as_deref();
+
+        if self.is_aliased(result) { None } else { result }
     }
 
     //  Internal; returns a reference to the right node, if any.
@@ -658,7 +653,7 @@ impl<'brand, T> Node<'brand, T> {
 
     //  Internal; takes the appropriate side, if a child.
     fn take_child(&mut self, side: Side) -> Option<QuarterNodePtr<'brand, T>> {
-        if let Some(_) = self.child(side) {
+        if self.child(side).is_some() {
             self.child_mut(side).take()
         } else {
             None

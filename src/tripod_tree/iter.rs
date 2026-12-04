@@ -102,7 +102,9 @@ mod tests {
             let collected: Vec<&str> = iter.map(String::as_str).collect();
 
             assert_eq!(
-                &["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..],
+                &[
+                    "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"
+                ][..],
                 collected
             );
         });
@@ -146,7 +148,9 @@ mod tests {
             let collected: Vec<&str> = iter.map(String::as_str).collect();
 
             assert_eq!(
-                &["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..],
+                &[
+                    "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"
+                ][..],
                 collected
             );
         });
@@ -198,7 +202,9 @@ mod tests {
             let collected: Vec<&str> = iter.rev().map(String::as_str).collect();
 
             assert_eq!(
-                &["F", "E", "D", "C", "B", "A", "9", "8", "7", "6", "5", "4", "3", "2", "1"][..],
+                &[
+                    "F", "E", "D", "C", "B", "A", "9", "8", "7", "6", "5", "4", "3", "2", "1"
+                ][..],
                 collected
             );
         });
