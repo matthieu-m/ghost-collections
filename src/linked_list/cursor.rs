@@ -33,6 +33,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// If there is no next element, either because the list is empty, or because the current element is the back
     /// element, then an error is returned.
+    #[allow(clippy::result_unit_err)]
     pub fn move_next(&mut self) -> Result<(), ()> {
         if let Some(node) = self.peek_next_node() {
             self.node = Some(node);
@@ -46,6 +47,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// If there is no previous element, either because the list is empty, or because the current element is the front
     /// element, then an error is returned.
+    #[allow(clippy::result_unit_err)]
     pub fn move_prev(&mut self) -> Result<(), ()> {
         if let Some(node) = self.peek_prev_node() {
             self.node = Some(node);
@@ -68,12 +70,12 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&'a GhostNode<'brand, T>> {
-        self.node?.borrow(self.token).next.as_ref().map(|n| &**n)
+        self.node?.borrow(self.token).next.as_deref()
     }
 
     //  Internal: returns a reference to the previous GhostNode.
     fn peek_prev_node(&self) -> Option<&'a GhostNode<'brand, T>> {
-        self.node?.borrow(self.token).prev.as_ref().map(|n| &**n)
+        self.node?.borrow(self.token).prev.as_deref()
     }
 }
 
@@ -112,16 +114,18 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     ///
     /// If there is no next element, either because the list is empty, or because the current element is the back
     /// element, then an error is returned and the cursor is left unmodified.
+    #[allow(clippy::result_unit_err)]
     pub fn move_next(&mut self) -> Result<(), ()> {
-        self.inner.move_mut(|node| node.next.as_ref().map(|n| &**n))
+        self.inner.move_mut(|node| node.next.as_deref())
     }
 
     /// Moves the cursor to the previous element, if any.
     ///
     /// If there is no previous element, either because the list is empty, or because the current element is the front
     /// element, then an error is returned and the cursor is left unmodified.
+    #[allow(clippy::result_unit_err)]
     pub fn move_prev(&mut self) -> Result<(), ()> {
-        self.inner.move_mut(|node| node.prev.as_ref().map(|n| &**n))
+        self.inner.move_mut(|node| node.prev.as_deref())
     }
 
     /// Returns a mutable reference to the current element, if any.
@@ -155,12 +159,12 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&GhostNode<'brand, T>> {
-        self.inner.borrow().and_then(|node| node.next.as_ref().map(|n| &**n))
+        self.inner.borrow().and_then(|node| node.next.as_deref())
     }
 
     //  Internal: returns a reference to the previous GhostNode.
     fn peek_prev_node(&self) -> Option<&GhostNode<'brand, T>> {
-        self.inner.borrow().and_then(|node| node.prev.as_ref().map(|n| &**n))
+        self.inner.borrow().and_then(|node| node.prev.as_deref())
     }
 }
 
@@ -185,7 +189,7 @@ where
 #[test]
 fn cursor_brush_front_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = Cursor::new_front(token, list);
         cursor_assert_none(&cursor);
 
@@ -200,7 +204,7 @@ fn cursor_brush_front_empty() {
 #[test]
 fn cursor_brush_back_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = Cursor::new_back(token, list);
         cursor_assert_none(&cursor);
 
@@ -321,7 +325,7 @@ where
 #[test]
 fn cursor_mut_brush_front_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = CursorMut::new_front(token, list);
         cursor_mut_assert_none(&mut cursor);
 
@@ -336,7 +340,7 @@ fn cursor_mut_brush_front_empty() {
 #[test]
 fn cursor_mut_brush_back_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = CursorMut::new_back(token, list);
         cursor_mut_assert_none(&mut cursor);
 

@@ -119,7 +119,7 @@ impl<'brand, T> TripodList<'brand, T> {
     ///
     /// This operation is O(N) in the number of elements.
     pub fn clear(&mut self, token: &mut GhostToken<'brand>) {
-        while let Some(_) = self.pop_back(token) {}
+        while self.pop_back(token).is_some() {}
     }
 
     /// Returns a reference to the front element of the list, if any.

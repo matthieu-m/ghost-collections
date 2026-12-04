@@ -108,7 +108,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_up(&mut self) -> Option<&'a T> {
         let (node, index) = self.peek_up_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -125,7 +125,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_left(&mut self) -> Option<&'a T> {
         let (node, index) = self.peek_left_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -142,7 +142,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_right(&mut self) -> Option<&'a T> {
         let (node, index) = self.peek_right_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -160,7 +160,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_down(&mut self, side: Side) -> Option<&'a T> {
         let (node, index) = self.peek_down_node(side);
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -186,7 +186,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 
     //  Internal; extract the root and its index from the tree.
     fn root_of(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>) -> (Option<&'a GhostNode<'brand, T>>, usize) {
-        let root = tree.root.as_ref().map(|node| &**node);
+        let root = tree.root.as_deref();
         let index = root.map(|node| node.borrow(token).index(token)).unwrap_or(0);
 
         (root, index)
@@ -288,7 +288,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn new_front(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>) -> Self {
         let mut cursor = Self::new(token, tree);
 
-        while let Some(_) = cursor.try_move_left() {}
+        while cursor.try_move_left().is_some() {}
 
         debug_assert_eq!(0, cursor.index);
 
@@ -304,7 +304,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn new_back(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>) -> Self {
         let mut cursor = Self::new(token, tree);
 
-        while let Some(_) = cursor.try_move_right() {}
+        while cursor.try_move_right().is_some() {}
 
         debug_assert_eq!(cursor.len() - 1, cursor.index);
 
@@ -391,7 +391,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_next(&mut self) -> Option<&'a T> {
         let (node, index) = self.peek_next_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -413,7 +413,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn try_move_prev(&mut self) -> Option<&'a T> {
         let (node, index) = self.peek_prev_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = index;
             self.node = node;
             self.current()
@@ -441,7 +441,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 
         let node = self.peek_at_node(at);
 
-        if let Some(_) = node {
+        if node.is_some() {
             self.index = at;
             self.node = node;
             self.current()
@@ -479,7 +479,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 
     //  Internal; returns a reference to the GhostNode at the next index.
     fn peek_next_node(&self) -> (Option<&'a GhostNode<'brand, T>>, usize) {
-        let index = if let Some(_) = self.node {
+        let index = if self.node.is_some() {
             self.index + 1
         } else {
             0
@@ -490,10 +490,10 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 
     //  Internal; returns a reference to the GhostNode at the previous index.
     fn peek_prev_node(&self) -> (Option<&'a GhostNode<'brand, T>>, usize) {
-        let index = if let Some(_) = self.node {
+        let index = if self.node.is_some() {
             self.index.checked_sub(1).unwrap_or_else(|| self.len())
         } else {
-            self.len().checked_sub(1).unwrap_or(0)
+            self.len().saturating_sub(1)
         };
 
         (self.peek_at_node(index), index)
@@ -515,19 +515,17 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
             return self.node;
         }
 
-        let mut cursor = match (self.node, self.tree.root.as_ref().map(|n| &**n)) {
+        let mut cursor = match (self.node, self.tree.root.as_deref()) {
             (Some(_), Some(root)) => {
                 let root_index = root.borrow(self.token).index(self.token);
 
-                if at >= root_index && root_index > self.index {
-                    Cursor::new(self.token, self.tree)
-                } else if at <= root_index && root_index < self.index {
+                if (at >= root_index && root_index > self.index) || (at <= root_index && root_index < self.index) {
                     Cursor::new(self.token, self.tree)
                 } else {
-                    self.clone()
+                    *self
                 }
             },
-            (Some(_), None) => self.clone(),
+            (Some(_), None) => *self,
             (None, Some(_)) => Cursor::new(self.token, self.tree),
             (None, None) => unreachable!("at >= length, then"),
         };
@@ -610,7 +608,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn as_cursor(&self) -> Cursor<'_, 'brand, T> {
         let token = &*self.token;
         let index = self.index;
-        let node = self.node.as_ref().map(|rc| &**rc);
+        let node = self.node.as_deref();
         let tree = &*self.tree;
 
         Cursor { token, index, node, tree, }
@@ -701,7 +699,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_up(&mut self) -> Option<&mut T> {
         let (node, index) = self.peek_up_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -719,7 +717,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_left(&mut self) -> Option<&mut T> {
         let (node, index) = self.peek_left_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -737,7 +735,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_right(&mut self) -> Option<&mut T> {
         let (node, index) = self.peek_right_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -755,7 +753,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_down(&mut self, side: Side) -> Option<&mut T> {
         let (node, index) = self.peek_down_node(side);
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -784,7 +782,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
     //  Internal; extract the root and its index from the tree.
     fn root_of<'b>(token: &'b GhostToken<'brand>, tree: &'b TripodTree<'brand, T>) -> (Option<&'b GhostNode<'brand, T>>, usize) {
-        let root = tree.root.as_ref().map(|node| &**node);
+        let root = tree.root.as_deref();
         let index = root.map(|node| node.borrow(token).index(token)).unwrap_or(0);
 
         (root, index)
@@ -839,7 +837,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn new_front(token: &'a mut GhostToken<'brand>, tree: &'a mut TripodTree<'brand, T>) -> Self {
         let mut cursor = Self::new(token, tree);
 
-        while let Some(_) = cursor.try_move_left() {}
+        while cursor.try_move_left().is_some() {}
 
         debug_assert_eq!(0, cursor.index);
 
@@ -855,7 +853,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn new_back(token: &'a mut GhostToken<'brand>, tree: &'a mut TripodTree<'brand, T>) -> Self {
         let mut cursor = Self::new(token, tree);
 
-        while let Some(_) = cursor.try_move_right() {}
+        while cursor.try_move_right().is_some() {}
 
         debug_assert_eq!(cursor.len() - 1, cursor.index);
 
@@ -929,7 +927,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn move_to_front(&mut self) {
         self.move_to_root();
 
-        while let Some(_) = self.try_move_left() {}
+        while self.try_move_left().is_some() {}
     }
 
     /// Moves the cursor to the front element.
@@ -943,7 +941,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn move_to_back(&mut self) {
         self.move_to_root();
 
-        while let Some(_) = self.try_move_right() {}
+        while self.try_move_right().is_some() {}
     }
 
     /// Attempts to move the cursor to the next element, if any.
@@ -959,7 +957,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_next(&mut self) -> Option<&mut T> {
         let (node, index) = self.peek_next_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -981,7 +979,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn try_move_prev(&mut self) -> Option<&mut T> {
         let (node, index) = self.peek_prev_node();
 
-        if let Some(_) = node {
+        if node.is_some() {
             let new_tripod = node.map(|node| self.deploy_tripod(node));
             self.switch_tripod(new_tripod, index);
             self.current()
@@ -1319,8 +1317,8 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         }
 
         //  Otherwise, place at opposite-side-most child of side sub-tree.
-        if let Some(_) = self.try_move_down(side) {
-            while let Some(_) = self.try_move_down(opposite) {}
+        if self.try_move_down(side).is_some() {
+            while self.try_move_down(opposite).is_some() {}
 
             self.set_subtree(opposite, other_root);
         } else {
@@ -1337,7 +1335,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     fn split_impl(&mut self, side: Side) -> TripodTree<'brand, T> {
         if self.node.is_none() {
             self.index = 0;
-            return mem::replace(self.tree, TripodTree::new());
+            return core::mem::take(self.tree);
         }
 
         //  Special cases, taking a left-most or right-most sub-tree.
@@ -1466,7 +1464,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         self.rebalance_subtree_complete(root_tripod);
 
         //  O(log N) iterations of O(log N) complexity.
-        while let Some(_) = self.try_move_up() {
+        while self.try_move_up().is_some() {
             self.describe_self("rebalance_tree_complete (loop)");
 
             let root_tripod = self.node.take().expect("Not empty");
@@ -1488,7 +1486,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
         self.rebalance_subtree_single(root_tripod);
 
-        while let Some(_) = self.try_move_up() {
+        while self.try_move_up().is_some() {
             self.describe_self("rebalance_tree_single (loop)");
 
             let root_tripod = self.node.take().expect("Not empty");

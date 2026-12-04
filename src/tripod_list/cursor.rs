@@ -23,7 +23,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     /// Creates a new instance pointing to the back element of the list, if any.
     pub fn new_back(token: &'a GhostToken<'brand>, list: &'a TripodList<'brand, T>) -> Self {
         let node = list.head_tail.as_ref().map(|head_tail| &*head_tail.1);
-        let index = list.len().checked_sub(1).unwrap_or(0);
+        let index = list.len().saturating_sub(1);
 
         Self { token, index, node, list, }
     }
@@ -35,7 +35,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// If the cursor currently points to the "twilight" non-element, all elements are considered to be before it.
     pub fn before_after(&self) -> (Iter<'a, 'brand, T>, Iter<'a, 'brand, T>) {
-        if let Some(_) = self.node {
+        if self.node.is_some() {
             let (head, tail) = self.list.head_tail.as_ref().expect("non-empty, node being non-null");
 
             let prev = self.peek_prev_node();
@@ -77,7 +77,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
         if self.node.is_some() {
             self.index = self.index.checked_sub(1).unwrap_or_else(|| self.list.len());
         } else {
-            self.index = self.list.len().checked_sub(1).unwrap_or(0);
+            self.index = self.list.len().saturating_sub(1);
         }
 
         self.node = self.peek_prev_node();
@@ -95,7 +95,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&'a GhostNode<'brand, T>> {
         if let Some(node) = self.node {
-            node.borrow(self.token).next.as_ref().map(|n| &**n)
+            node.borrow(self.token).next.as_deref()
         } else {
             self.list.front_node()
         }
@@ -104,7 +104,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     //  Internal: returns a reference to the previous GhostNode.
     fn peek_prev_node(&self) -> Option<&'a GhostNode<'brand, T>> {
         if let Some(node) = self.node {
-            node.borrow(self.token).prev.as_ref().map(|n| &**n)
+            node.borrow(self.token).prev.as_deref()
         } else {
             self.list.back_node()
         }
@@ -149,7 +149,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     /// Creates a new instance pointing to the back element of the list, if any.
     pub fn new_back(token: &'a mut GhostToken<'brand>, list: &'a mut TripodList<'brand, T>) -> Self {
         let node = list.head_tail.as_ref().map(|head_tail| head_tail.1.borrow(token).deploy());
-        let index = list.len().checked_sub(1).unwrap_or(0);
+        let index = list.len().saturating_sub(1);
 
         Self { token, index, node, list, }
     }
@@ -158,7 +158,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     pub fn as_cursor(&self) -> Cursor<'_, 'brand, T> {
         let token = &*self.token;
         let index = self.index;
-        let node = self.node.as_ref().map(|rc| &**rc);
+        let node = self.node.as_deref();
         let list = &*self.list;
 
         Cursor { token, index, node, list, }
@@ -193,9 +193,9 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
         if let Some(tripod) = mem::replace(&mut self.node, new_tripod) {
             super::retract(tripod, self.token);
-            self.index = self.index.checked_sub(1).unwrap_or(0);
+            self.index = self.index.saturating_sub(1);
         } else {
-            self.index = self.list.len().checked_sub(1).unwrap_or(0);
+            self.index = self.list.len().saturating_sub(1);
         }
     }
 
@@ -222,7 +222,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&GhostNode<'brand, T>> {
         if let Some(node) = self.node.as_ref() {
-            node.borrow(self.token).next.as_ref().map(|n| &**n)
+            node.borrow(self.token).next.as_deref()
         } else {
             self.list.front_node()
         }
@@ -231,7 +231,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     //  Internal: returns a reference to the previous GhostNode.
     fn peek_prev_node(&self) -> Option<&GhostNode<'brand, T>> {
         if let Some(node) = self.node.as_ref() {
-            node.borrow(self.token).prev.as_ref().map(|n| &**n)
+            node.borrow(self.token).prev.as_deref()
         } else {
             self.list.back_node()
         }
@@ -589,7 +589,7 @@ fn place_cursor<'a, 'brand>(token: &'a mut GhostToken<'brand>, list: &'a mut Tri
 #[test]
 fn cursor_front_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = Cursor::new_front(token, list);
         assert_none(cursor);
 
@@ -604,7 +604,7 @@ fn cursor_front_empty() {
 #[test]
 fn cursor_back_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = Cursor::new_back(token, list);
         assert_none(cursor);
 
@@ -677,7 +677,7 @@ fn cursor_move_prev() {
 #[test]
 fn cursor_mut_front_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = CursorMut::new_front(token, list);
         assert_none(cursor.as_cursor());
 
@@ -692,7 +692,7 @@ fn cursor_mut_front_empty() {
 #[test]
 fn cursor_mut_back_empty() {
     //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
+    with_list::<String, _, _>(vec![], |token, list| {
         let mut cursor = CursorMut::new_back(token, list);
         assert_none(cursor.as_cursor());
 

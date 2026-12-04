@@ -65,7 +65,7 @@ impl<'brand, T> LinkedList<'brand, T> {
     ///
     /// This operation is O(N), where N is the number of elements.
     pub fn clear(&mut self, token: &mut GhostToken<'brand>) {
-        while let Some(_) = self.pop_back(token) {}
+        while self.pop_back(token).is_some() {}
     }
 
     /// Returns a reference to the first element, if any.
