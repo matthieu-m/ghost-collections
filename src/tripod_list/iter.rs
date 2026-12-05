@@ -38,9 +38,9 @@ impl<'a, 'brand, T> Iterator for Iter<'a, 'brand, T> {
 
         let node = head.borrow(self.token);
 
-        if head as *const _ != tail as *const _ {
+        if !core::ptr::eq(head, tail) {
             self.head_tail = node.next.as_ref().map(|n| {
-                let n: &'a GhostNode<'_, _> = &*n;
+                let n: &'a GhostNode<'_, _> = n;
                 (n, tail)
             });
         } else {
@@ -57,9 +57,9 @@ impl<'a, 'brand, T> DoubleEndedIterator for Iter<'a, 'brand, T> {
 
         let node = tail.borrow(self.token);
 
-        if head as *const _ != tail as *const _ {
+        if !core::ptr::eq(head, tail) {
             self.head_tail = node.prev.as_ref().map(|n| {
-                let n: &'a GhostNode<'_, _> = &*n;
+                let n: &'a GhostNode<'_, _> = n;
                 (head, n)
             });
         } else {
