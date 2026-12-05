@@ -1,8 +1,4 @@
-use core::{
-    cmp,
-    mem,
-    ops::Range,
-};
+use core::{cmp, mem, ops::Range};
 
 use ghost_cell::GhostToken;
 
@@ -31,28 +27,39 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn new(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>) -> Self {
         let (node, index) = Self::root_of(token, tree);
 
-        Self { token, index, node, tree, }
+        Self {
+            token,
+            index,
+            node,
+            tree,
+        }
     }
 
     /// Returns the index of the cursor, if any.
     ///
     /// If the cursor points to the "twilight" non-element, None is returned.
-    pub fn index(&self) -> Option<usize> { self.node.map(|_| self.index) }
+    pub fn index(&self) -> Option<usize> {
+        self.node.map(|_| self.index)
+    }
 
     /// Returns the range of indices covered by the sub-tree rooted at node the cursor is pointing at.
     ///
     /// If the cursor points to the new "twilight" non-element, None is returned.
     pub fn range(&self) -> Range<usize> {
-        self.node.map(|node| {
-            let left_size = node.borrow(self.token).left_size(self.token);
-            let right_size = node.borrow(self.token).right_size(self.token);
+        self.node
+            .map(|node| {
+                let left_size = node.borrow(self.token).left_size(self.token);
+                let right_size = node.borrow(self.token).right_size(self.token);
 
-            (self.index - left_size)..(self.index + right_size + 1)
-        }).unwrap_or(0..0)
+                (self.index - left_size)..(self.index + right_size + 1)
+            })
+            .unwrap_or(0..0)
     }
 
     /// Moves the cursor to the root, if any.
-    pub fn move_to_root(&mut self) { *self = Self::new(self.token, self.tree) }
+    pub fn move_to_root(&mut self) {
+        *self = Self::new(self.token, self.tree)
+    }
 
     /// Moves the cursor to the parent node, if any.
     ///
@@ -170,22 +177,35 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     }
 
     /// Returns a reference to the current element, if any.
-    pub fn current(&self) -> Option<&'a T> { self.node.map(|node| &node.borrow(self.token).value) }
+    pub fn current(&self) -> Option<&'a T> {
+        self.node.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the up element, if any.
-    pub fn peek_up(&self) -> Option<&'a T> { self.peek_up_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_up(&self) -> Option<&'a T> {
+        self.peek_up_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the left child, if any.
-    pub fn peek_left(&self) -> Option<&'a T> { self.peek_left_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_left(&self) -> Option<&'a T> {
+        self.peek_left_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the right child, if any.
-    pub fn peek_right(&self) -> Option<&'a T> { self.peek_right_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_right(&self) -> Option<&'a T> {
+        self.peek_right_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the child element on the given side, if any.
-    pub fn peek_down(&self, side: Side) -> Option<&'a T> { self.peek_down_node(side).0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_down(&self, side: Side) -> Option<&'a T> {
+        self.peek_down_node(side).0.map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal; extract the root and its index from the tree.
-    fn root_of(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>) -> (Option<&'a GhostNode<'brand, T>>, usize) {
+    fn root_of(
+        token: &'a GhostToken<'brand>,
+        tree: &'a TripodTree<'brand, T>,
+    ) -> (Option<&'a GhostNode<'brand, T>>, usize) {
         let root = tree.root.as_ref().map(|node| &**node);
         let index = root.map(|node| node.borrow(token).index(token)).unwrap_or(0);
 
@@ -317,7 +337,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn move_to_front(&mut self) { *self = Self::new_front(self.token, self.tree); }
+    pub fn move_to_front(&mut self) {
+        *self = Self::new_front(self.token, self.tree);
+    }
 
     /// Moves the cursor to the back element, if any.
     ///
@@ -325,7 +347,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn move_to_back(&mut self) { *self = Self::new_back(self.token, self.tree); }
+    pub fn move_to_back(&mut self) {
+        *self = Self::new_back(self.token, self.tree);
+    }
 
     /// Moves the cursor to the next element, if any.
     ///
@@ -456,7 +480,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_next(&self) -> Option<&'a T> { self.peek_next_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_next(&self) -> Option<&'a T> {
+        self.peek_next_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the previous element, if any.
     ///
@@ -464,7 +490,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_prev(&self) -> Option<&'a T> { self.peek_prev_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_prev(&self) -> Option<&'a T> {
+        self.peek_prev_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the element at the given index, if any.
     ///
@@ -472,18 +500,18 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_at(&self, at: usize) -> Option<&'a T> { self.peek_at_node(at).map(|node| &node.borrow(self.token).value) }
+    pub fn peek_at(&self, at: usize) -> Option<&'a T> {
+        self.peek_at_node(at).map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal; returns the length of the tree.
-    fn len(&self) -> usize { self.tree.len(self.token) }
+    fn len(&self) -> usize {
+        self.tree.len(self.token)
+    }
 
     //  Internal; returns a reference to the GhostNode at the next index.
     fn peek_next_node(&self) -> (Option<&'a GhostNode<'brand, T>>, usize) {
-        let index = if let Some(_) = self.node {
-            self.index + 1
-        } else {
-            0
-        };
+        let index = if let Some(_) = self.node { self.index + 1 } else { 0 };
 
         (self.peek_at_node(index), index)
     }
@@ -526,7 +554,7 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
                 } else {
                     self.clone()
                 }
-            },
+            }
             (Some(_), None) => self.clone(),
             (None, Some(_)) => Cursor::new(self.token, self.tree),
             (None, None) => unreachable!("at >= length, then"),
@@ -545,18 +573,23 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
             use cmp::Ordering::*;
 
             let index = cursor.index;
-            debug_assert!(cursor.range().contains(&at), "{:?} does not contain {}", cursor.range(), at);
+            debug_assert!(
+                cursor.range().contains(&at),
+                "{:?} does not contain {}",
+                cursor.range(),
+                at
+            );
 
             match at.cmp(&index) {
                 Less => {
                     cursor.move_left();
                     debug_assert!(cursor.index < index);
-                },
+                }
                 Equal => break,
                 Greater => {
                     cursor.move_right();
                     debug_assert!(cursor.index > index);
-                },
+                }
             }
 
             debug_assert!(max_iteration > 0);
@@ -570,7 +603,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 }
 
 impl<'a, 'brand, T> Clone for Cursor<'a, 'brand, T> {
-    fn clone(&self) -> Self { *self }
+    fn clone(&self) -> Self {
+        *self
+    }
 }
 
 impl<'a, 'brand, T> Copy for Cursor<'a, 'brand, T> {}
@@ -603,7 +638,12 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let (node, index) = Self::root_of(token, tree);
         let node = node.map(|node| node.borrow(token).deploy());
 
-        Self { token, index, node, tree, }
+        Self {
+            token,
+            index,
+            node,
+            tree,
+        }
     }
 
     /// Returns a read-only cursor pointing to the current element.
@@ -613,18 +653,27 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let node = self.node.as_ref().map(|rc| &**rc);
         let tree = &*self.tree;
 
-        Cursor { token, index, node, tree, }
+        Cursor {
+            token,
+            index,
+            node,
+            tree,
+        }
     }
 
     /// Returns the index of the element pointed to by the cursor in the tree.
     ///
     /// If the cursor currently points to the "twilight" non-element, returns None.
-    pub fn index(&self) -> Option<usize> { self.node.as_ref().map(|_| self.index) }
+    pub fn index(&self) -> Option<usize> {
+        self.node.as_ref().map(|_| self.index)
+    }
 
     /// Returns the range of indices covered by the sub-tree rooted at node the cursor is pointing at.
     ///
     /// If the cursor points to the new "twilight" non-element, None is returned.
-    pub fn range(&self) -> Range<usize> { self.as_cursor().range() }
+    pub fn range(&self) -> Range<usize> {
+        self.as_cursor().range()
+    }
 
     /// Moves the cursor to the parent element, if any.
     ///
@@ -687,7 +736,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         }
 
         let root_tripod = self.tree.root.as_ref().map(|node| self.deploy_tripod(node));
-        let root_index = root_tripod.as_ref().map(|tripod| tripod.borrow(self.token).index(self.token)).unwrap_or(0);
+        let root_index = root_tripod
+            .as_ref()
+            .map(|tripod| tripod.borrow(self.token).index(self.token))
+            .unwrap_or(0);
 
         self.switch_tripod(root_tripod, root_index);
     }
@@ -771,19 +823,30 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     }
 
     /// Returns a reference to the up element, if any.
-    pub fn peek_up(&self) -> Option<&T> { self.peek_up_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_up(&self) -> Option<&T> {
+        self.peek_up_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the left element, if any.
-    pub fn peek_left(&self) -> Option<&T> { self.peek_left_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_left(&self) -> Option<&T> {
+        self.peek_left_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the right element, if any.
-    pub fn peek_right(&self) -> Option<&T> { self.peek_right_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_right(&self) -> Option<&T> {
+        self.peek_right_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the child element on the given side, if any.
-    pub fn peek_down(&self, side: Side) -> Option<&T> { self.peek_down_node(side).0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_down(&self, side: Side) -> Option<&T> {
+        self.peek_down_node(side).0.map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal; extract the root and its index from the tree.
-    fn root_of<'b>(token: &'b GhostToken<'brand>, tree: &'b TripodTree<'brand, T>) -> (Option<&'b GhostNode<'brand, T>>, usize) {
+    fn root_of<'b>(
+        token: &'b GhostToken<'brand>,
+        tree: &'b TripodTree<'brand, T>,
+    ) -> (Option<&'b GhostNode<'brand, T>>, usize) {
         let root = tree.root.as_ref().map(|node| &**node);
         let index = root.map(|node| node.borrow(token).index(token)).unwrap_or(0);
 
@@ -791,7 +854,9 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     }
 
     //  Internal; deploys a tripod.
-    fn deploy_tripod(&self, node: &GhostNode<'brand, T>) -> QuarterNodePtr<'brand, T> { node.borrow(self.token).deploy() }
+    fn deploy_tripod(&self, node: &GhostNode<'brand, T>) -> QuarterNodePtr<'brand, T> {
+        node.borrow(self.token).deploy()
+    }
 
     //  Internal; deploys a tripod.
     fn retract_tripod(&mut self, node: QuarterNodePtr<'brand, T>) {
@@ -1029,7 +1094,9 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_next(&self) -> Option<&T> { self.peek_next_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_next(&self) -> Option<&T> {
+        self.peek_next_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the previous element, if any.
     ///
@@ -1037,7 +1104,9 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_prev(&self) -> Option<&T> { self.peek_prev_node().0.map(|node| &node.borrow(self.token).value) }
+    pub fn peek_prev(&self) -> Option<&T> {
+        self.peek_prev_node().0.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the element at the given index, if any.
     ///
@@ -1045,10 +1114,14 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     ///
     /// -   Time: O(log N) in the number of element.
     /// -   Space: O(1).
-    pub fn peek_at(&self, at: usize) -> Option<&T> { self.peek_at_node(at).map(|node| &node.borrow(self.token).value) }
+    pub fn peek_at(&self, at: usize) -> Option<&T> {
+        self.peek_at_node(at).map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal; returns the length of the tree.
-    fn len(&self) -> usize { self.tree.len(self.token) }
+    fn len(&self) -> usize {
+        self.tree.len(self.token)
+    }
 
     //  Internal; returns a reference to the GhostNode at the next index.
     fn peek_next_node(&self) -> (Option<&GhostNode<'brand, T>>, usize) {
@@ -1099,7 +1172,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let removed = self.remove_current_as_tree();
         debug_assert!(removed.len(self.token) <= 1, "{} > 1", removed.len(self.token));
 
-        removed.root.map(|root| { TripodTree::node_into_inner(root, self.token) })
+        removed.root.map(|root| TripodTree::node_into_inner(root, self.token))
     }
 
     /// Removes the current element from the tree and returns it as a `TripodTree`.
@@ -1137,8 +1210,14 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let current = if let Some(parent) = current_tripod.borrow_mut(self.token).up.take() {
             let parent_tripod = self.deploy_tripod(&parent);
 
-            let parent_side = current_tripod.borrow(self.token).is_child_of(parent.borrow(self.token)).expect("Child!");
-            let current = parent_tripod.borrow_mut(self.token).replace_child(parent_side, parent).expect("Current!");
+            let parent_side = current_tripod
+                .borrow(self.token)
+                .is_child_of(parent.borrow(self.token))
+                .expect("Child!");
+            let current = parent_tripod
+                .borrow_mut(self.token)
+                .replace_child(parent_side, parent)
+                .expect("Current!");
 
             self.adjust_size(&parent_tripod);
 
@@ -1267,8 +1346,14 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             let left_size = current_tripod.borrow(self.token).left_size(self.token);
             let right_size = current_tripod.borrow(self.token).right_size(self.token);
 
-            debug_assert_eq!(_current_size, 1 + left_size + right_size,
-                "sift_down - {} != 1 + {} + {}", _current_size, left_size, right_size);
+            debug_assert_eq!(
+                _current_size,
+                1 + left_size + right_size,
+                "sift_down - {} != 1 + {} + {}",
+                _current_size,
+                left_size,
+                right_size
+            );
 
             //  Leaf!
             if left_size == 0 && right_size == 0 {
@@ -1277,7 +1362,11 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             }
 
             //  Going down
-            let side = if left_size > right_size { Side::Left } else { Side::Right };
+            let side = if left_size > right_size {
+                Side::Left
+            } else {
+                Side::Right
+            };
             self.swap_child_from(side, current_tripod);
         }
     }
@@ -1346,22 +1435,26 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
             match side {
                 Side::Left if self.range().start == 0 => {
-                    let result = TripodTree { root: Self::take_child(side, node, self.token) };
+                    let result = TripodTree {
+                        root: Self::take_child(side, node, self.token),
+                    };
                     self.index = 0;
 
                     let current_tripod = self.node.take().expect("Non-empty");
                     self.rebalance_tree_single(current_tripod);
 
                     return result;
-                },
+                }
                 Side::Right if self.range().end == self.len() => {
-                    let result = TripodTree { root: Self::take_child(side, node, self.token) };
+                    let result = TripodTree {
+                        root: Self::take_child(side, node, self.token),
+                    };
 
                     let current_tripod = self.node.take().expect("Non-empty");
                     self.rebalance_tree_single(current_tripod);
 
                     return result;
-                },
+                }
                 _ => (),
             }
         }
@@ -1381,7 +1474,11 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         self.describe_self("split_impl (begin)");
 
         //  1.  Make the current node root => O(log N), from O(log N) iterations each doing O(1) work.
-        while let Some(parent_side) = self.node.as_ref().and_then(|node| node.borrow(self.token).is_child(self.token)) {
+        while let Some(parent_side) = self
+            .node
+            .as_ref()
+            .and_then(|node| node.borrow(self.token).is_child(self.token))
+        {
             self.move_up();
 
             let parent_tripod = self.node.take().expect("Non-empty");
@@ -1404,7 +1501,9 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let result = {
             let node = self.node.as_ref().expect("Non-empty");
 
-            TripodTree { root: Self::take_child(side, node, self.token) }
+            TripodTree {
+                root: Self::take_child(side, node, self.token),
+            }
         };
 
         if side == Side::Left {
@@ -1439,7 +1538,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let other_tripod = self.deploy_tripod(&other_root);
         let other_size = other_tripod.borrow(self.token).size;
 
-        let current = root_tripod.borrow_mut(self.token).replace_child(side, other_root).expect("Side child - pointing to self");
+        let current = root_tripod
+            .borrow_mut(self.token)
+            .replace_child(side, other_root)
+            .expect("Side child - pointing to self");
         other_tripod.borrow_mut(self.token).up.replace(current);
 
         self.retract_tripod(other_tripod);
@@ -1566,7 +1668,12 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             let mut tree = TripodTree { root: Some(child) };
 
             let child_tripod = {
-                let mut cursor = CursorMut { token: self.token, tree: &mut tree, node: None, index: child_index };
+                let mut cursor = CursorMut {
+                    token: self.token,
+                    tree: &mut tree,
+                    node: None,
+                    index: child_index,
+                };
                 cursor.rebalance_subtree_single(child_tripod);
                 cursor.node.take().expect("Non-empty")
             };
@@ -1620,7 +1727,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let opposite = side.opposite();
 
         //  Pick out pivot.
-        let pivot = root_tripod.borrow_mut(self.token).take_child(side).expect("Selected child - otherwise we shouldn't attempt to swap");
+        let pivot = root_tripod
+            .borrow_mut(self.token)
+            .take_child(side)
+            .expect("Selected child - otherwise we shouldn't attempt to swap");
         let pivot_tripod = self.deploy_tripod(&pivot);
 
         self.describe_node("swap_child_from (pivot)", &pivot_tripod);
@@ -1640,21 +1750,41 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
 
                     root_tripod.borrow_mut(self.token).set_child(opposite, opposite_pivot);
                     pivot_tripod.borrow_mut(self.token).set_child(opposite, opposite_root);
-                },
+                }
                 (None, Some(opposite_pivot)) => {
-                    let root_from_self = root_tripod.borrow_mut(self.token).child_mut(opposite).take().expect("root.opposite == root");
-                    let pivot_from_opposite = opposite_pivot.borrow_mut(self.token).up.replace(root_from_self).expect("pivot.opposite.up == pivot");
+                    let root_from_self = root_tripod
+                        .borrow_mut(self.token)
+                        .child_mut(opposite)
+                        .take()
+                        .expect("root.opposite == root");
+                    let pivot_from_opposite = opposite_pivot
+                        .borrow_mut(self.token)
+                        .up
+                        .replace(root_from_self)
+                        .expect("pivot.opposite.up == pivot");
 
                     root_tripod.borrow_mut(self.token).set_child(opposite, opposite_pivot);
-                    pivot_tripod.borrow_mut(self.token).set_child(opposite, pivot_from_opposite);
-                },
+                    pivot_tripod
+                        .borrow_mut(self.token)
+                        .set_child(opposite, pivot_from_opposite);
+                }
                 (Some(opposite_root), None) => {
-                    let pivot_from_self = pivot_tripod.borrow_mut(self.token).child_mut(opposite).take().expect("pivot.opposite == pivot");
-                    let root_from_opposite = opposite_root.borrow_mut(self.token).up.replace(pivot_from_self).expect("root.opposite.up == root");
+                    let pivot_from_self = pivot_tripod
+                        .borrow_mut(self.token)
+                        .child_mut(opposite)
+                        .take()
+                        .expect("pivot.opposite == pivot");
+                    let root_from_opposite = opposite_root
+                        .borrow_mut(self.token)
+                        .up
+                        .replace(pivot_from_self)
+                        .expect("root.opposite.up == root");
 
                     pivot_tripod.borrow_mut(self.token).set_child(opposite, opposite_root);
-                    root_tripod.borrow_mut(self.token).set_child(opposite, root_from_opposite);
-                },
+                    root_tripod
+                        .borrow_mut(self.token)
+                        .set_child(opposite, root_from_opposite);
+                }
                 (None, None) => (),
             }
         };
@@ -1666,9 +1796,15 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             let parent_root = root_tripod.borrow_mut(self.token).up.take();
 
             if let Some(parent_root) = parent_root {
-                let parent_side = root_tripod.borrow(self.token).is_child_of(parent_root.borrow(self.token)).expect("Child!");
+                let parent_side = root_tripod
+                    .borrow(self.token)
+                    .is_child_of(parent_root.borrow(self.token))
+                    .expect("Child!");
 
-                let root_from_parent = parent_root.borrow_mut(self.token).replace_child(parent_side, pivot).expect("parent.child == root");
+                let root_from_parent = parent_root
+                    .borrow_mut(self.token)
+                    .replace_child(parent_side, pivot)
+                    .expect("parent.child == root");
                 pivot_tripod.borrow_mut(self.token).up = Some(parent_root);
 
                 root_from_parent
@@ -1685,11 +1821,17 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             if let Some(child_pivot) = child_pivot {
                 pivot_tripod.borrow_mut(self.token).set_child(side, root_from_parent);
 
-                let pivot_from_child = child_pivot.borrow_mut(self.token).up.replace(root_from_pivot).expect("child.up == pivot");
+                let pivot_from_child = child_pivot
+                    .borrow_mut(self.token)
+                    .up
+                    .replace(root_from_pivot)
+                    .expect("child.up == pivot");
                 root_tripod.borrow_mut(self.token).set_child(side, pivot_from_child);
             } else {
                 //  Pivot.side pointing to self.
-                let pivot_from_self = pivot_tripod.borrow_mut(self.token).replace_child(side, root_from_parent);
+                let pivot_from_self = pivot_tripod
+                    .borrow_mut(self.token)
+                    .replace_child(side, root_from_parent);
 
                 root_tripod.borrow_mut(self.token).up = pivot_from_self;
                 root_tripod.borrow_mut(self.token).set_child(side, root_from_pivot);
@@ -1755,26 +1897,43 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let opposite = side.opposite();
 
         //  Pick out pivot.
-        let pivot = root_tripod.borrow_mut(self.token).take_child(side).expect("Selected child - otherwise we shouldn't attempt to rotate");
+        let pivot = root_tripod
+            .borrow_mut(self.token)
+            .take_child(side)
+            .expect("Selected child - otherwise we shouldn't attempt to rotate");
         let pivot_tripod = self.deploy_tripod(&pivot);
 
         let root_from_pivot = pivot_tripod.borrow_mut(self.token).up.take().expect("Parent - root!");
-        debug_assert!(root_tripod.borrow(self.token).is_aliased(Some(&root_from_pivot)), "root == pivot.up");
+        debug_assert!(
+            root_tripod.borrow(self.token).is_aliased(Some(&root_from_pivot)),
+            "root == pivot.up"
+        );
 
         //  Extract pivot pointer from opposite-child up.
         let pivot_from_opposite_child = {
-            let opposite_child = pivot_tripod.borrow_mut(self.token).child_mut(opposite).take().expect("Either child or pivot-self");
+            let opposite_child = pivot_tripod
+                .borrow_mut(self.token)
+                .child_mut(opposite)
+                .take()
+                .expect("Either child or pivot-self");
 
             //  Aliased => actual self-points to pivot, which didn't have an opposite-side child.
             let (pivot, child) = if pivot_tripod.borrow(self.token).is_aliased(Some(&opposite_child)) {
                 (opposite_child, root_from_pivot)
             } else {
-                let pivot = opposite_child.borrow_mut(self.token).up.replace(root_from_pivot).expect("opposite_child.up == pivot");
+                let pivot = opposite_child
+                    .borrow_mut(self.token)
+                    .up
+                    .replace(root_from_pivot)
+                    .expect("opposite_child.up == pivot");
 
                 (pivot, opposite_child)
             };
 
-            debug_assert!(pivot.borrow(self.token).is_aliased(Some(&pivot_tripod)), "pivot.opposite_child.up == pivot");
+            debug_assert!(
+                pivot.borrow(self.token).is_aliased(Some(&pivot_tripod)),
+                "pivot.opposite_child.up == pivot"
+            );
 
             root_tripod.borrow_mut(self.token).set_child(side, child);
 
@@ -1786,22 +1945,35 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             let parent = root_tripod.borrow_mut(self.token).up.replace(pivot);
 
             if let Some(parent) = parent {
-                let parent_side = root_tripod.borrow(self.token).is_child_of(parent.borrow(self.token)).expect("root.up == parent!");
+                let parent_side = root_tripod
+                    .borrow(self.token)
+                    .is_child_of(parent.borrow(self.token))
+                    .expect("root.up == parent!");
 
-                let result = parent.borrow_mut(self.token).replace_child(parent_side, pivot_from_opposite_child)
+                let result = parent
+                    .borrow_mut(self.token)
+                    .replace_child(parent_side, pivot_from_opposite_child)
                     .expect("parent.parent_side_child == root");
 
                 pivot_tripod.borrow_mut(self.token).up = Some(parent);
 
                 result
             } else {
-                self.tree.root.replace(pivot_from_opposite_child).expect("tree.root == root")
+                self.tree
+                    .root
+                    .replace(pivot_from_opposite_child)
+                    .expect("tree.root == root")
             }
         };
 
-        debug_assert!(root_tripod.borrow(self.token).is_aliased(Some(&root_from_parent)), "root == pivot.up");
+        debug_assert!(
+            root_tripod.borrow(self.token).is_aliased(Some(&root_from_parent)),
+            "root == pivot.up"
+        );
 
-        pivot_tripod.borrow_mut(self.token).set_child(opposite, root_from_parent);
+        pivot_tripod
+            .borrow_mut(self.token)
+            .set_child(opposite, root_from_parent);
 
         self.adjust_size(&root_tripod);
         self.adjust_size(&pivot_tripod);
@@ -1903,7 +2075,11 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     //  Internal; pops of the specified child, if any, adjusting size and pointers.
     //
     //  Complexity: Time O(1), Space O(1).
-    fn take_child(side: Side, node: &GhostNode<'brand, T>, token: &mut GhostToken<'brand>) -> Option<QuarterNodePtr<'brand, T>> {
+    fn take_child(
+        side: Side,
+        node: &GhostNode<'brand, T>,
+        token: &mut GhostToken<'brand>,
+    ) -> Option<QuarterNodePtr<'brand, T>> {
         let child = node.borrow_mut(token).take_child(side)?;
 
         let node_from_child = child.borrow_mut(token).up.take().expect("child.up == node");
@@ -1931,10 +2107,13 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             caller,
             self.len(),
             self.index,
-            node as *const _, current_size,
+            node as *const _,
+            current_size,
             node.borrow(self.token).up.as_ref().map(|node| node as *const _),
-            node.borrow(self.token).left().map(|node| node as *const _), left_size,
-            node.borrow(self.token).right().map(|node| node as *const _), right_size
+            node.borrow(self.token).left().map(|node| node as *const _),
+            left_size,
+            node.borrow(self.token).right().map(|node| node as *const _),
+            right_size
         );
     }
 
@@ -1972,1245 +2151,1441 @@ impl<'a, 'brand, T> Drop for CursorMut<'a, 'brand, T> {
 #[cfg(test)]
 mod tests {
 
-use std::ops::Range;
+    use std::ops::Range;
 
-use super::super::tests::*;
-use super::*;
+    use super::super::tests::*;
+    use super::*;
 
-#[derive(Clone, Copy)]
-struct Position<'a> {
-    index: usize,
-    start: usize,
-    end: usize,
-    current: &'a str,
-    up: Option<&'a str>,
-    left: Option<&'a str>,
-    right: Option<&'a str>,
-    prev: Option<&'a str>,
-    next: Option<&'a str>,
-}
-
-impl<'a> Position<'a> {
-    const fn new(
+    #[derive(Clone, Copy)]
+    struct Position<'a> {
         index: usize,
-        range: Range<usize>,
+        start: usize,
+        end: usize,
         current: &'a str,
         up: Option<&'a str>,
         left: Option<&'a str>,
         right: Option<&'a str>,
         prev: Option<&'a str>,
-        next: Option<&'a str>
-    )
-        -> Self
-    {
-        let (start, end) = (range.start, range.end);
-
-        Self { index, start, end, current, up, left, right, prev, next, }
+        next: Option<&'a str>,
     }
 
-    const fn range(&self) -> Range<usize> { self.start..self.end }
-}
+    impl<'a> Position<'a> {
+        const fn new(
+            index: usize,
+            range: Range<usize>,
+            current: &'a str,
+            up: Option<&'a str>,
+            left: Option<&'a str>,
+            right: Option<&'a str>,
+            prev: Option<&'a str>,
+            next: Option<&'a str>,
+        ) -> Self {
+            let (start, end) = (range.start, range.end);
 
-#[track_caller]
-fn assert_twilight(cursor: Cursor<'_, '_, String>) {
-    assert_eq!(None, cursor.index());
-    assert_eq!(0..0, cursor.range());
-    assert_eq!(None, cursor.current());
-}
+            Self {
+                index,
+                start,
+                end,
+                current,
+                up,
+                left,
+                right,
+                prev,
+                next,
+            }
+        }
 
-#[track_caller]
-fn assert_neighbours(parent: Option<&str>, left: Option<&str>, right: Option<&str>, cursor: Cursor<'_, '_, String>) {
-    assert_eq!(parent, cursor.peek_up().map(String::as_str), "Parent");
-    assert_eq!(left, cursor.peek_left().map(String::as_str), "Left Child");
-    assert_eq!(right, cursor.peek_right().map(String::as_str), "Right Child");
-}
+        const fn range(&self) -> Range<usize> {
+            self.start..self.end
+        }
+    }
 
-#[track_caller]
-fn assert_log_neighbours(prev: Option<&str>, next: Option<&str>, cursor: Cursor<'_, '_, String>) {
-    assert_eq!(prev, cursor.peek_prev().map(String::as_str), "Prev");
-    assert_eq!(next, cursor.peek_next().map(String::as_str), "Next");
-}
+    #[track_caller]
+    fn assert_twilight(cursor: Cursor<'_, '_, String>) {
+        assert_eq!(None, cursor.index());
+        assert_eq!(0..0, cursor.range());
+        assert_eq!(None, cursor.current());
+    }
 
-#[track_caller]
-fn assert_empty(cursor: Cursor<'_, '_, String>) {
-    assert_twilight(cursor);
-    assert_neighbours(None, None, None, cursor);
-    assert_log_neighbours(None, None, cursor);
-}
+    #[track_caller]
+    fn assert_neighbours(
+        parent: Option<&str>,
+        left: Option<&str>,
+        right: Option<&str>,
+        cursor: Cursor<'_, '_, String>,
+    ) {
+        assert_eq!(parent, cursor.peek_up().map(String::as_str), "Parent");
+        assert_eq!(left, cursor.peek_left().map(String::as_str), "Left Child");
+        assert_eq!(right, cursor.peek_right().map(String::as_str), "Right Child");
+    }
 
-#[track_caller]
-fn assert_current(at: usize, range: Range<usize>, element: &str, cursor: Cursor<'_, '_, String>) {
-    assert_eq!(Some(at), cursor.index());
-    assert_eq!(range, cursor.range());
-    assert_eq!(Some(element), cursor.current().map(String::as_str), "Current");
-}
+    #[track_caller]
+    fn assert_log_neighbours(prev: Option<&str>, next: Option<&str>, cursor: Cursor<'_, '_, String>) {
+        assert_eq!(prev, cursor.peek_prev().map(String::as_str), "Prev");
+        assert_eq!(next, cursor.peek_next().map(String::as_str), "Next");
+    }
 
-#[track_caller]
-fn assert_position(pos: Position<'_>, cursor: Cursor<'_, '_, String>) {
-    assert_current(pos.index, pos.range(), pos.current, cursor);
-    assert_neighbours(pos.up, pos.left, pos.right, cursor);
-    assert_log_neighbours(pos.prev, pos.next, cursor);
-}
-
-#[track_caller]
-fn assert_twilight_mut(cursor: &mut CursorMut<'_, '_, String>) {
-    assert_eq!(None, cursor.index());
-    assert_eq!(0..0, cursor.range());
-    assert_eq!(None, cursor.current());
-}
-
-#[track_caller]
-fn assert_neighbours_mut(parent: Option<&str>, left: Option<&str>, right: Option<&str>, cursor: &CursorMut<'_, '_, String>) {
-    assert_eq!(parent, cursor.peek_up().map(|s| &**s), "Parent");
-    assert_eq!(left, cursor.peek_left().map(|s| &**s), "Left Child");
-    assert_eq!(right, cursor.peek_right().map(|s| &**s), "Right Child");
-}
-
-#[track_caller]
-fn assert_log_neighbours_mut(prev: Option<&str>, next: Option<&str>, cursor: &CursorMut<'_, '_, String>) {
-    assert_eq!(prev, cursor.peek_prev().map(|s| &**s), "Prev");
-    assert_eq!(next, cursor.peek_next().map(|s| &**s), "Next");
-}
-
-#[track_caller]
-fn assert_empty_mut(cursor: &mut CursorMut<'_, '_, String>) {
-    assert_twilight_mut(cursor);
-    assert_neighbours_mut(None, None, None, cursor);
-    assert_log_neighbours_mut(None, None, cursor);
-}
-
-#[track_caller]
-fn assert_current_mut(at: usize, range: Range<usize>, element: &str, cursor: &mut CursorMut<'_, '_, String>) {
-    assert_eq!(Some(at), cursor.index());
-    assert_eq!(range, cursor.range());
-    assert_eq!(Some(element), cursor.current().map(|s| &**s), "Current");
-}
-
-#[track_caller]
-fn assert_position_mut(pos: Position<'_>, cursor: &mut CursorMut<'_, '_, String>) {
-    assert_current_mut(pos.index, pos.range(), pos.current, cursor);
-    assert_neighbours_mut(pos.up, pos.left, pos.right, cursor);
-    assert_log_neighbours_mut(pos.prev, pos.next, cursor);
-}
-
-//
-//  Movement.
-//
-
-#[test]
-fn cursor_empty() {
-    with_tree(&[][..], |token, tree| {
-        let mut cursor = tree.cursor(token);
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_up());
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_left());
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_right());
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_prev());
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_next());
-        assert_empty(cursor);
-
-        assert_eq!(None, cursor.try_move_to(0));
-        assert_empty(cursor);
-
-        cursor.move_up();
-        assert_empty(cursor);
-
-        cursor.move_left();
-        assert_empty(cursor);
-
-        cursor.move_right();
-        assert_empty(cursor);
-
-        cursor.move_prev();
-        assert_empty(cursor);
-
-        cursor.move_next();
-        assert_empty(cursor);
-
-        cursor.move_to(0);
-        assert_empty(cursor);
-    });
-}
-
-#[test]
-fn cursor_mut_empty() {
-    with_tree(&[][..], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_up());
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_left());
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_right());
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_prev());
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_next());
-        assert_empty_mut(&mut cursor);
-
-        assert_eq!(None, cursor.try_move_to(0));
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_up();
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_left();
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_right();
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_prev();
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_next();
-        assert_empty_mut(&mut cursor);
-
-        cursor.move_to(0);
-        assert_empty_mut(&mut cursor);
-    });
-}
-
-#[test]
-fn cursor_brush_move_up_left_right() {
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor(token);
-
-        assert_position(ROOT, cursor);
-
-        cursor.move_up();
+    #[track_caller]
+    fn assert_empty(cursor: Cursor<'_, '_, String>) {
         assert_twilight(cursor);
+        assert_neighbours(None, None, None, cursor);
+        assert_log_neighbours(None, None, cursor);
+    }
 
-        cursor.move_left();
-        assert_position(ROOT, cursor);
+    #[track_caller]
+    fn assert_current(at: usize, range: Range<usize>, element: &str, cursor: Cursor<'_, '_, String>) {
+        assert_eq!(Some(at), cursor.index());
+        assert_eq!(range, cursor.range());
+        assert_eq!(Some(element), cursor.current().map(String::as_str), "Current");
+    }
 
-        cursor.move_up();
-        cursor.move_right();
-        assert_position(ROOT, cursor);
+    #[track_caller]
+    fn assert_position(pos: Position<'_>, cursor: Cursor<'_, '_, String>) {
+        assert_current(pos.index, pos.range(), pos.current, cursor);
+        assert_neighbours(pos.up, pos.left, pos.right, cursor);
+        assert_log_neighbours(pos.prev, pos.next, cursor);
+    }
 
-        cursor.move_right();
-        assert_position(RIGHT, cursor);
+    #[track_caller]
+    fn assert_twilight_mut(cursor: &mut CursorMut<'_, '_, String>) {
+        assert_eq!(None, cursor.index());
+        assert_eq!(0..0, cursor.range());
+        assert_eq!(None, cursor.current());
+    }
 
-        cursor.move_up();
-        cursor.move_left();
-        assert_position(LEFT, cursor);
+    #[track_caller]
+    fn assert_neighbours_mut(
+        parent: Option<&str>,
+        left: Option<&str>,
+        right: Option<&str>,
+        cursor: &CursorMut<'_, '_, String>,
+    ) {
+        assert_eq!(parent, cursor.peek_up().map(|s| &**s), "Parent");
+        assert_eq!(left, cursor.peek_left().map(|s| &**s), "Left Child");
+        assert_eq!(right, cursor.peek_right().map(|s| &**s), "Right Child");
+    }
 
-        cursor.move_right();
-        assert_position(LR, cursor);
+    #[track_caller]
+    fn assert_log_neighbours_mut(prev: Option<&str>, next: Option<&str>, cursor: &CursorMut<'_, '_, String>) {
+        assert_eq!(prev, cursor.peek_prev().map(|s| &**s), "Prev");
+        assert_eq!(next, cursor.peek_next().map(|s| &**s), "Next");
+    }
 
-        cursor.move_right();
-        assert_twilight(cursor);
+    #[track_caller]
+    fn assert_empty_mut(cursor: &mut CursorMut<'_, '_, String>) {
+        assert_twilight_mut(cursor);
+        assert_neighbours_mut(None, None, None, cursor);
+        assert_log_neighbours_mut(None, None, cursor);
+    }
 
-        cursor.move_left();
-        assert_position(ROOT, cursor);
+    #[track_caller]
+    fn assert_current_mut(at: usize, range: Range<usize>, element: &str, cursor: &mut CursorMut<'_, '_, String>) {
+        assert_eq!(Some(at), cursor.index());
+        assert_eq!(range, cursor.range());
+        assert_eq!(Some(element), cursor.current().map(|s| &**s), "Current");
+    }
 
-        cursor.move_left();
-        assert_position(LEFT, cursor);
+    #[track_caller]
+    fn assert_position_mut(pos: Position<'_>, cursor: &mut CursorMut<'_, '_, String>) {
+        assert_current_mut(pos.index, pos.range(), pos.current, cursor);
+        assert_neighbours_mut(pos.up, pos.left, pos.right, cursor);
+        assert_log_neighbours_mut(pos.prev, pos.next, cursor);
+    }
 
-        cursor.move_left();
-        assert_twilight(cursor);
-    });
-}
+    //
+    //  Movement.
+    //
 
-#[test]
-fn cursor_mut_brush_move_up_left_right() {
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+    #[test]
+    fn cursor_empty() {
+        with_tree(&[][..], |token, tree| {
+            let mut cursor = tree.cursor(token);
+            assert_empty(cursor);
 
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
+            assert_eq!(None, cursor.try_move_up());
+            assert_empty(cursor);
 
-        assert_position_mut(ROOT, &mut cursor);
+            assert_eq!(None, cursor.try_move_left());
+            assert_empty(cursor);
 
-        cursor.move_up();
-        assert_twilight_mut(&mut cursor);
+            assert_eq!(None, cursor.try_move_right());
+            assert_empty(cursor);
 
-        cursor.move_left();
-        assert_position_mut(ROOT, &mut cursor);
+            assert_eq!(None, cursor.try_move_prev());
+            assert_empty(cursor);
 
-        cursor.move_up();
-        cursor.move_right();
-        assert_position_mut(ROOT, &mut cursor);
+            assert_eq!(None, cursor.try_move_next());
+            assert_empty(cursor);
 
-        cursor.move_right();
-        assert_position_mut(RIGHT, &mut cursor);
+            assert_eq!(None, cursor.try_move_to(0));
+            assert_empty(cursor);
 
-        cursor.move_up();
-        cursor.move_left();
-        assert_position_mut(LEFT, &mut cursor);
+            cursor.move_up();
+            assert_empty(cursor);
 
-        cursor.move_right();
-        assert_position_mut(LR, &mut cursor);
+            cursor.move_left();
+            assert_empty(cursor);
 
-        cursor.move_right();
-        assert_twilight_mut(&mut cursor);
+            cursor.move_right();
+            assert_empty(cursor);
 
-        cursor.move_left();
-        assert_position_mut(ROOT, &mut cursor);
-
-        cursor.move_left();
-        assert_position_mut(LEFT, &mut cursor);
-
-        cursor.move_left();
-        assert_twilight_mut(&mut cursor);
-    });
-}
-
-#[test]
-fn cursor_brush_move_prev_next() {
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
-
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_front(token);
-
-        for position in &[LEFT, LR, ROOT, RL, RIGHT] {
-            assert_position(*position, cursor);
+            cursor.move_prev();
+            assert_empty(cursor);
 
             cursor.move_next();
-        }
+            assert_empty(cursor);
 
-        assert_twilight(cursor);
+            cursor.move_to(0);
+            assert_empty(cursor);
+        });
+    }
 
-        for position in &[RIGHT, RL, ROOT, LR, LEFT] {
+    #[test]
+    fn cursor_mut_empty() {
+        with_tree(&[][..], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_up());
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_left());
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_right());
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_prev());
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_next());
+            assert_empty_mut(&mut cursor);
+
+            assert_eq!(None, cursor.try_move_to(0));
+            assert_empty_mut(&mut cursor);
+
+            cursor.move_up();
+            assert_empty_mut(&mut cursor);
+
+            cursor.move_left();
+            assert_empty_mut(&mut cursor);
+
+            cursor.move_right();
+            assert_empty_mut(&mut cursor);
+
             cursor.move_prev();
+            assert_empty_mut(&mut cursor);
 
-            assert_position(*position, cursor);
-        }
+            cursor.move_next();
+            assert_empty_mut(&mut cursor);
 
-        cursor.move_prev();
-        assert_twilight(cursor);
+            cursor.move_to(0);
+            assert_empty_mut(&mut cursor);
+        });
+    }
 
-        cursor.move_next();
-        assert_position(LEFT, cursor);
+    #[test]
+    fn cursor_brush_move_up_left_right() {
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
 
-        cursor = tree.cursor_back(token);
-        assert_position(RIGHT, cursor);
-    });
-}
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor(token);
 
-#[test]
-fn cursor_mut_brush_move_prev_next() {
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+            assert_position(ROOT, cursor);
 
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        {
-            let mut cursor = tree.cursor_front_mut(token);
+            cursor.move_up();
+            assert_twilight(cursor);
+
+            cursor.move_left();
+            assert_position(ROOT, cursor);
+
+            cursor.move_up();
+            cursor.move_right();
+            assert_position(ROOT, cursor);
+
+            cursor.move_right();
+            assert_position(RIGHT, cursor);
+
+            cursor.move_up();
+            cursor.move_left();
+            assert_position(LEFT, cursor);
+
+            cursor.move_right();
+            assert_position(LR, cursor);
+
+            cursor.move_right();
+            assert_twilight(cursor);
+
+            cursor.move_left();
+            assert_position(ROOT, cursor);
+
+            cursor.move_left();
+            assert_position(LEFT, cursor);
+
+            cursor.move_left();
+            assert_twilight(cursor);
+        });
+    }
+
+    #[test]
+    fn cursor_mut_brush_move_up_left_right() {
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            assert_position_mut(ROOT, &mut cursor);
+
+            cursor.move_up();
+            assert_twilight_mut(&mut cursor);
+
+            cursor.move_left();
+            assert_position_mut(ROOT, &mut cursor);
+
+            cursor.move_up();
+            cursor.move_right();
+            assert_position_mut(ROOT, &mut cursor);
+
+            cursor.move_right();
+            assert_position_mut(RIGHT, &mut cursor);
+
+            cursor.move_up();
+            cursor.move_left();
+            assert_position_mut(LEFT, &mut cursor);
+
+            cursor.move_right();
+            assert_position_mut(LR, &mut cursor);
+
+            cursor.move_right();
+            assert_twilight_mut(&mut cursor);
+
+            cursor.move_left();
+            assert_position_mut(ROOT, &mut cursor);
+
+            cursor.move_left();
+            assert_position_mut(LEFT, &mut cursor);
+
+            cursor.move_left();
+            assert_twilight_mut(&mut cursor);
+        });
+    }
+
+    #[test]
+    fn cursor_brush_move_prev_next() {
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_front(token);
 
             for position in &[LEFT, LR, ROOT, RL, RIGHT] {
-                assert_position_mut(*position, &mut cursor);
+                assert_position(*position, cursor);
 
                 cursor.move_next();
             }
 
-            assert_twilight_mut(&mut cursor);
+            assert_twilight(cursor);
 
             for position in &[RIGHT, RL, ROOT, LR, LEFT] {
                 cursor.move_prev();
 
-                assert_position_mut(*position, &mut cursor);
+                assert_position(*position, cursor);
             }
 
             cursor.move_prev();
-            assert_twilight_mut(&mut cursor);
-
-            cursor.move_next();
-            assert_position_mut(LEFT, &mut cursor);
-        }
-
-        let mut cursor = tree.cursor_back_mut(token);
-        assert_position_mut(RIGHT, &mut cursor);
-    });
-}
-
-#[test]
-fn cursor_brush_move_to() {
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
-
-    const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
-
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor(token);
-
-        for offset in 0..POSITIONS.len() {
-            cursor.move_to(POSITIONS.len());
-
             assert_twilight(cursor);
 
-            for base in &[1, 0, 2, 4, 3, 0, 2, 4, 1, 3, 2, 0, 3, 1, 4] {
-                let index = (*base + offset) % POSITIONS.len();
+            cursor.move_next();
+            assert_position(LEFT, cursor);
 
-                cursor.move_to(index);
+            cursor = tree.cursor_back(token);
+            assert_position(RIGHT, cursor);
+        });
+    }
 
-                assert_position(POSITIONS[index], cursor);
+    #[test]
+    fn cursor_mut_brush_move_prev_next() {
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            {
+                let mut cursor = tree.cursor_front_mut(token);
+
+                for position in &[LEFT, LR, ROOT, RL, RIGHT] {
+                    assert_position_mut(*position, &mut cursor);
+
+                    cursor.move_next();
+                }
+
+                assert_twilight_mut(&mut cursor);
+
+                for position in &[RIGHT, RL, ROOT, LR, LEFT] {
+                    cursor.move_prev();
+
+                    assert_position_mut(*position, &mut cursor);
+                }
+
+                cursor.move_prev();
+                assert_twilight_mut(&mut cursor);
+
+                cursor.move_next();
+                assert_position_mut(LEFT, &mut cursor);
             }
-        }
-    });
-}
 
-#[test]
-fn cursor_mut_brush_move_to() {
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+            let mut cursor = tree.cursor_back_mut(token);
+            assert_position_mut(RIGHT, &mut cursor);
+        });
+    }
 
-    const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
+    #[test]
+    fn cursor_brush_move_to() {
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
 
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
+        const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
 
-        for offset in 0..POSITIONS.len() {
-            cursor.move_to(POSITIONS.len());
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor(token);
 
-            assert_twilight_mut(&mut cursor);
+            for offset in 0..POSITIONS.len() {
+                cursor.move_to(POSITIONS.len());
 
-            for base in &[1, 0, 2, 4, 3, 0, 2, 4, 1, 3, 2, 0, 3, 1, 4] {
-                let index = (*base + offset) % POSITIONS.len();
+                assert_twilight(cursor);
+
+                for base in &[1, 0, 2, 4, 3, 0, 2, 4, 1, 3, 2, 0, 3, 1, 4] {
+                    let index = (*base + offset) % POSITIONS.len();
+
+                    cursor.move_to(index);
+
+                    assert_position(POSITIONS[index], cursor);
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_brush_move_to() {
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+
+        const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
+
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            for offset in 0..POSITIONS.len() {
+                cursor.move_to(POSITIONS.len());
+
+                assert_twilight_mut(&mut cursor);
+
+                for base in &[1, 0, 2, 4, 3, 0, 2, 4, 1, 3, 2, 0, 3, 1, 4] {
+                    let index = (*base + offset) % POSITIONS.len();
+
+                    cursor.move_to(index);
+
+                    assert_position_mut(POSITIONS[index], &mut cursor);
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_move_to_self() {
+        const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
+        const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
+        const ROOT: Position<'static> =
+            Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
+        const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
+        const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+
+        const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
+
+        //  Move to self.
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            for index in 0..POSITIONS.len() {
+                cursor.move_to(index);
+                assert_position_mut(POSITIONS[index], &mut cursor);
 
                 cursor.move_to(index);
-
                 assert_position_mut(POSITIONS[index], &mut cursor);
             }
-        }
-    });
-}
 
-#[test]
-fn cursor_mut_move_to_self() {
-    const LEFT: Position<'static> = Position::new(0, 0..2, "L", Some("Root"), None, Some("LR"), None, Some("LR"));
-    const LR: Position<'static> = Position::new(1, 1..2, "LR", Some("L"), None, None, Some("L"), Some("Root"));
-    const ROOT: Position<'static> = Position::new(2, 0..5, "Root", None, Some("L"), Some("R"), Some("LR"), Some("RL"));
-    const RL: Position<'static> = Position::new(3, 3..4, "RL", Some("R"), None, None, Some("Root"), Some("R"));
-    const RIGHT: Position<'static> = Position::new(4, 3..5, "R", Some("Root"), Some("RL"), None, Some("RL"), None);
+            cursor.move_to(POSITIONS.len());
+            assert_twilight_mut(&mut cursor);
 
-    const POSITIONS: [Position<'static>; 5] = [LEFT, LR, ROOT, RL, RIGHT];
+            cursor.move_to(POSITIONS.len());
+            assert_twilight_mut(&mut cursor);
+        });
+    }
 
-    //  Move to self.
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
+    //
+    //  Editions
+    //
 
-        for index in 0..POSITIONS.len() {
-            cursor.move_to(index);
-            assert_position_mut(POSITIONS[index], &mut cursor);
-
-            cursor.move_to(index);
-            assert_position_mut(POSITIONS[index], &mut cursor);
-        }
-
-        cursor.move_to(POSITIONS.len());
-        assert_twilight_mut(&mut cursor);
-
-        cursor.move_to(POSITIONS.len());
-        assert_twilight_mut(&mut cursor);
-    });
-}
-
-//
-//  Editions
-//
-
-#[test]
-fn cursor_mut_remove_current_twilight() {
-    with_tree(&[], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-        assert_twilight_mut(&mut cursor);
-
-        let removed = cursor.remove_current();
-
-        assert_twilight_mut(&mut cursor);
-        assert_eq!(None, removed);
-    });
-
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-        cursor.move_up();
-        assert_twilight_mut(&mut cursor);
-
-        let removed = cursor.remove_current();
-
-        assert_eq!(None, removed);
-        assert_twilight_mut(&mut cursor);
-
-        assert_tree(&["Root", "L", "R", "-", "LR", "RL"], cursor.as_cursor());
-    });
-}
-
-#[test]
-fn cursor_mut_remove_current_root() {
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-
-        {
-            const POS: Position<'static> = Position::new(2, 0..4, "R", None, Some("L"), Some("RL"), Some("LR"), Some("RL"));
-
-            eprintln!("===== Remove Root =====");
+    #[test]
+    fn cursor_mut_remove_current_twilight() {
+        with_tree(&[], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+            assert_twilight_mut(&mut cursor);
 
             let removed = cursor.remove_current();
 
-            assert_eq!(Some("Root".to_string()), removed);
-            assert_tree(&["R", "L", "RL", "-", "LR"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
+            assert_twilight_mut(&mut cursor);
+            assert_eq!(None, removed);
+        });
 
-        {
-            const POS: Position<'static> = Position::new(2, 2..3, "RL", Some("L"), None, None, Some("L"), None);
-
-            eprintln!("===== Remove R =====");
-
-            let removed = cursor.remove_current();
-
-            assert_eq!(Some("R".to_string()), removed);
-            assert_tree(&["L", "LR", "RL"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            const POS: Position<'static> = Position::new(1, 0..2, "RL", None, Some("LR"), None, Some("LR"), None);
-
-            eprintln!("===== Remove L =====");
-
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
             cursor.move_up();
+            assert_twilight_mut(&mut cursor);
 
             let removed = cursor.remove_current();
 
-            assert_eq!(Some("L".to_string()), removed);
-            assert_tree(&["RL", "LR"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
+            assert_eq!(None, removed);
+            assert_twilight_mut(&mut cursor);
 
-        {
-            eprintln!("===== Remove RL =====");
+            assert_tree(&["Root", "L", "R", "-", "LR", "RL"], cursor.as_cursor());
+        });
+    }
 
-            let removed = cursor.remove_current();
+    #[test]
+    fn cursor_mut_remove_current_root() {
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
 
-            assert_eq!(Some("RL".to_string()), removed);
-            assert_tree(&["LR"], cursor.as_cursor());
-            assert_twilight(cursor.as_cursor());
-        }
+            {
+                const POS: Position<'static> =
+                    Position::new(2, 0..4, "R", None, Some("L"), Some("RL"), Some("LR"), Some("RL"));
 
-        {
-            eprintln!("===== Remove LR =====");
+                eprintln!("===== Remove Root =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("Root".to_string()), removed);
+                assert_tree(&["R", "L", "RL", "-", "LR"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(2, 2..3, "RL", Some("L"), None, None, Some("L"), None);
+
+                eprintln!("===== Remove R =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("R".to_string()), removed);
+                assert_tree(&["L", "LR", "RL"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(1, 0..2, "RL", None, Some("LR"), None, Some("LR"), None);
+
+                eprintln!("===== Remove L =====");
+
+                cursor.move_up();
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("L".to_string()), removed);
+                assert_tree(&["RL", "LR"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                eprintln!("===== Remove RL =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("RL".to_string()), removed);
+                assert_tree(&["LR"], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+            }
+
+            {
+                eprintln!("===== Remove LR =====");
+
+                cursor.move_left();
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("LR".to_string()), removed);
+                assert_tree(&[], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_remove_current_front_to_back() {
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_front_mut(token);
+
+            {
+                const POS: Position<'static> =
+                    Position::new(0, 0..1, "LR", Some("Root"), None, None, None, Some("Root"));
+
+                eprintln!("===== Remove L =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("L".to_string()), removed);
+                assert_tree(&["Root", "LR", "R", "-", "-", "RL"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(0, 0..1, "Root", Some("RL"), None, None, None, Some("RL"));
+
+                eprintln!("===== Remove LR =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("LR".to_string()), removed);
+                assert_tree(&["RL", "Root", "R"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(0, 0..2, "RL", None, None, Some("R"), None, Some("R"));
+
+                eprintln!("===== Remove Root =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("Root".to_string()), removed);
+                assert_tree(&["RL", "-", "R"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(0, 0..1, "R", None, None, None, None, None);
+
+                eprintln!("===== Remove RL =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("RL".to_string()), removed);
+                assert_tree(&["R"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                eprintln!("===== Remove R =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("R".to_string()), removed);
+                assert_tree(&[], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_remove_current_back_to_front() {
+        with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
+            let mut cursor = tree.cursor_back_mut(token);
+
+            {
+                const POS: Position<'static> =
+                    Position::new(3, 3..4, "RL", Some("Root"), None, None, Some("Root"), None);
+
+                eprintln!("===== Remove R =====");
+
+                let removed = cursor.remove_current();
+                cursor.move_to_back();
+
+                assert_eq!(Some("R".to_string()), removed);
+                assert_tree(&["Root", "L", "RL", "-", "LR"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(2, 2..3, "Root", Some("LR"), None, None, Some("LR"), None);
+
+                eprintln!("===== Remove RL =====");
+
+                let removed = cursor.remove_current();
+                cursor.move_to_back();
+
+                assert_eq!(Some("RL".to_string()), removed);
+                assert_tree(&["LR", "L", "Root"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(1, 0..2, "LR", None, Some("L"), None, Some("L"), None);
+
+                eprintln!("===== Remove Root =====");
+
+                let removed = cursor.remove_current();
+                cursor.move_to_back();
+
+                assert_eq!(Some("Root".to_string()), removed);
+                assert_tree(&["LR", "L"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                const POS: Position<'static> = Position::new(0, 0..1, "L", None, None, None, None, None);
+
+                eprintln!("===== Remove LR =====");
+
+                let removed = cursor.remove_current();
+                cursor.move_to_back();
+
+                assert_eq!(Some("LR".to_string()), removed);
+                assert_tree(&["L"], cursor.as_cursor());
+                assert_position(POS, cursor.as_cursor());
+            }
+
+            {
+                eprintln!("===== Remove L =====");
+
+                let removed = cursor.remove_current();
+
+                assert_eq!(Some("L".to_string()), removed);
+                assert_tree(&[], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_insert_after_from_twilight() {
+        const TREES: &[&[&str]] = &[
+            &["9"],
+            &["9", "8"],
+            &["8", "7", "9"],
+            &["8", "7", "9", "6"],
+            &["8", "6", "9", "5", "7"],
+            &["6", "5", "8", "4", "-", "7", "9"],
+            &["6", "4", "8", "3", "5", "7", "9"],
+            &["6", "4", "8", "3", "5", "7", "9", "2"],
+            &["6", "4", "8", "2", "5", "7", "9", "1", "3"],
+            &["6", "2", "8", "1", "4", "7", "9", "0", "-", "3", "5"],
+        ];
+
+        with_tree(&[], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            for (i, tree) in TREES.iter().enumerate() {
+                let element = TREES.len() - i - 1;
+
+                eprintln!("===== Insert {} =====", element);
+
+                cursor.insert_after(element.to_string());
+
+                assert_tree(tree, cursor.as_cursor());
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_insert_before_from_twilight() {
+        const TREES: &[&[&str]] = &[
+            &["0"],
+            &["0", "-", "1"],
+            &["1", "0", "2"],
+            &["1", "0", "2", "-", "-", "-", "3"],
+            &["1", "0", "3", "-", "-", "2", "4"],
+            &["3", "1", "4", "0", "2", "-", "5"],
+            &["3", "1", "5", "0", "2", "4", "6"],
+            &[
+                "3", "1", "5", "0", "2", "4", "6", "-", "-", "-", "-", "-", "-", "-", "7",
+            ],
+            &[
+                "3", "1", "5", "0", "2", "4", "7", "-", "-", "-", "-", "-", "-", "6", "8",
+            ],
+            &[
+                "3", "1", "7", "0", "2", "5", "8", "-", "-", "-", "-", "4", "6", "-", "9",
+            ],
+        ];
+
+        with_tree(&[], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            for (i, tree) in TREES.iter().enumerate() {
+                eprintln!("===== Insert {} =====", i);
+
+                cursor.insert_before(i.to_string());
+
+                assert_tree(tree, cursor.as_cursor());
+            }
+        });
+    }
+
+    #[test]
+    fn cursor_mut_insert_as_leaf() {
+        //  1 2 3 4 5 6 7 8 9 A B C D E F
+        //                8
+        //        4               C
+        //    2       6       A       E
+        //  1   3   5   7   9   B   D   F
+
+        with_tree(&[], |token, tree| {
+            let mut cursor = tree.cursor_mut(token);
+
+            eprintln!("===== Insert 8 =====");
+
+            cursor.insert_after("8".to_string());
+
+            assert_tree(&["8"], cursor.as_cursor());
+
+            eprintln!("===== Insert 4 & C =====");
+
+            cursor.move_to_root();
+            cursor.insert_before("4".to_string());
+            cursor.insert_after("C".to_string());
+
+            assert_tree(&["8", "4", "C"], cursor.as_cursor());
+
+            eprintln!("===== Insert 2 & 6 =====");
 
             cursor.move_left();
+            cursor.insert_before("2".to_string());
+            cursor.insert_after("6".to_string());
 
-            let removed = cursor.remove_current();
+            assert_tree(&["8", "4", "C", "2", "6"], cursor.as_cursor());
 
-            assert_eq!(Some("LR".to_string()), removed);
-            assert_tree(&[], cursor.as_cursor());
-            assert_twilight(cursor.as_cursor());
-        }
-    });
-}
+            eprintln!("===== Insert A & E =====");
 
-#[test]
-fn cursor_mut_remove_current_front_to_back() {
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_front_mut(token);
+            cursor.move_to_root();
+            cursor.move_right();
+            cursor.insert_before("A".to_string());
+            cursor.insert_after("E".to_string());
 
-        {
-            const POS: Position<'static> = Position::new(0, 0..1, "LR", Some("Root"), None, None, None, Some("Root"));
+            assert_tree(&["8", "4", "C", "2", "6", "A", "E"], cursor.as_cursor());
 
-            eprintln!("===== Remove L =====");
+            eprintln!("===== Insert 1 & 3 =====");
 
-            let removed = cursor.remove_current();
+            cursor.move_to_root();
+            cursor.move_left();
+            cursor.move_left();
+            cursor.insert_before("1".to_string());
+            cursor.insert_after("3".to_string());
 
-            assert_eq!(Some("L".to_string()), removed);
-            assert_tree(&["Root", "LR", "R", "-", "-", "RL"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
+            assert_tree(&["8", "4", "C", "2", "6", "A", "E", "1", "3"], cursor.as_cursor());
 
-        {
-            const POS: Position<'static> = Position::new(0, 0..1, "Root", Some("RL"), None, None, None, Some("RL"));
+            eprintln!("===== Insert 5 & 7 =====");
 
-            eprintln!("===== Remove LR =====");
+            cursor.move_to_root();
+            cursor.move_left();
+            cursor.move_right();
+            cursor.insert_before("5".to_string());
+            cursor.insert_after("7".to_string());
 
-            let removed = cursor.remove_current();
+            assert_tree(
+                &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7"],
+                cursor.as_cursor(),
+            );
 
-            assert_eq!(Some("LR".to_string()), removed);
-            assert_tree(&["RL", "Root", "R"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
+            eprintln!("===== Insert 9 & B =====");
 
-        {
-            const POS: Position<'static> = Position::new(0, 0..2, "RL", None, None, Some("R"), None, Some("R"));
+            cursor.move_to_root();
+            cursor.move_right();
+            cursor.move_left();
+            cursor.insert_before("9".to_string());
+            cursor.insert_after("B".to_string());
 
-            eprintln!("===== Remove Root =====");
+            assert_tree(
+                &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B"],
+                cursor.as_cursor(),
+            );
 
-            let removed = cursor.remove_current();
+            eprintln!("===== Insert D & F =====");
 
-            assert_eq!(Some("Root".to_string()), removed);
-            assert_tree(&["RL", "-", "R"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
+            cursor.move_to_root();
+            cursor.move_right();
+            cursor.move_right();
+            cursor.insert_before("D".to_string());
+            cursor.insert_after("F".to_string());
 
-        {
-            const POS: Position<'static> = Position::new(0, 0..1, "R", None, None, None, None, None);
+            assert_tree(
+                &[
+                    "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+                ],
+                cursor.as_cursor(),
+            );
+        });
+    }
 
-            eprintln!("===== Remove RL =====");
+    #[test]
+    fn cursor_mut_splice_empty() {
+        const HEX: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
 
-            let removed = cursor.remove_current();
+        with_tree_duo(&[], &[], |token, tree, splice| {
+            eprintln!("===== Splice After Empty in Empty =====");
 
-            assert_eq!(Some("RL".to_string()), removed);
-            assert_tree(&["R"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            eprintln!("===== Remove R =====");
-
-            let removed = cursor.remove_current();
-
-            assert_eq!(Some("R".to_string()), removed);
-            assert_tree(&[], cursor.as_cursor());
-            assert_twilight(cursor.as_cursor());
-        }
-    });
-}
-
-#[test]
-fn cursor_mut_remove_current_back_to_front() {
-    with_tree(&["Root", "L", "R", "", "LR", "RL"], |token, tree| {
-        let mut cursor = tree.cursor_back_mut(token);
-
-        {
-            const POS: Position<'static> = Position::new(3, 3..4, "RL", Some("Root"), None, None, Some("Root"), None);
-
-            eprintln!("===== Remove R =====");
-
-            let removed = cursor.remove_current();
-            cursor.move_to_back();
-
-            assert_eq!(Some("R".to_string()), removed);
-            assert_tree(&["Root", "L", "RL", "-", "LR"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            const POS: Position<'static> = Position::new(2, 2..3, "Root", Some("LR"), None, None, Some("LR"), None);
-
-            eprintln!("===== Remove RL =====");
-
-            let removed = cursor.remove_current();
-            cursor.move_to_back();
-
-            assert_eq!(Some("RL".to_string()), removed);
-            assert_tree(&["LR", "L", "Root"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            const POS: Position<'static> = Position::new(1, 0..2, "LR", None, Some("L"), None, Some("L"), None);
-
-            eprintln!("===== Remove Root =====");
-
-            let removed = cursor.remove_current();
-            cursor.move_to_back();
-
-            assert_eq!(Some("Root".to_string()), removed);
-            assert_tree(&["LR", "L"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            const POS: Position<'static> = Position::new(0, 0..1, "L", None, None, None, None, None);
-
-            eprintln!("===== Remove LR =====");
-
-            let removed = cursor.remove_current();
-            cursor.move_to_back();
-
-            assert_eq!(Some("LR".to_string()), removed);
-            assert_tree(&["L"], cursor.as_cursor());
-            assert_position(POS, cursor.as_cursor());
-        }
-
-        {
-            eprintln!("===== Remove L =====");
-
-            let removed = cursor.remove_current();
-
-            assert_eq!(Some("L".to_string()), removed);
-            assert_tree(&[], cursor.as_cursor());
-            assert_twilight(cursor.as_cursor());
-        }
-    });
-}
-
-#[test]
-fn cursor_mut_insert_after_from_twilight() {
-    const TREES: &[&[&str]] = &[
-        &["9"],
-        &["9", "8"],
-        &["8", "7", "9"],
-        &["8", "7", "9", "6"],
-        &["8", "6", "9", "5", "7"],
-        &["6", "5", "8", "4", "-", "7", "9"],
-        &["6", "4", "8", "3", "5", "7", "9"],
-        &["6", "4", "8", "3", "5", "7", "9", "2"],
-        &["6", "4", "8", "2", "5", "7", "9", "1", "3"],
-        &["6", "2", "8", "1", "4", "7", "9", "0", "-", "3", "5"]
-    ];
-
-    with_tree(&[], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-
-        for (i, tree) in TREES.iter().enumerate() {
-            let element = TREES.len() - i - 1;
-
-            eprintln!("===== Insert {} =====", element);
-
-            cursor.insert_after(element.to_string());
-
-            assert_tree(tree, cursor.as_cursor());
-        }
-    });
-}
-
-#[test]
-fn cursor_mut_insert_before_from_twilight() {
-    const TREES: &[&[&str]] = &[
-        &["0"],
-        &["0", "-", "1"],
-        &["1", "0", "2"],
-        &["1", "0", "2", "-", "-", "-", "3"],
-        &["1", "0", "3", "-", "-", "2", "4"],
-        &["3", "1", "4", "0", "2", "-", "5"],
-        &["3", "1", "5", "0", "2", "4", "6"],
-        &["3", "1", "5", "0", "2", "4", "6", "-", "-", "-", "-", "-", "-", "-", "7"],
-        &["3", "1", "5", "0", "2", "4", "7", "-", "-", "-", "-", "-", "-", "6", "8"],
-        &["3", "1", "7", "0", "2", "5", "8", "-", "-", "-", "-", "4", "6", "-", "9"]
-    ];
-
-    with_tree(&[], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-
-        for (i, tree) in TREES.iter().enumerate() {
-            eprintln!("===== Insert {} =====", i);
-
-            cursor.insert_before(i.to_string());
-
-            assert_tree(tree, cursor.as_cursor());
-        }
-    });
-}
-
-#[test]
-fn cursor_mut_insert_as_leaf() {
-    //  1 2 3 4 5 6 7 8 9 A B C D E F
-    //                8
-    //        4               C
-    //    2       6       A       E
-    //  1   3   5   7   9   B   D   F
-
-    with_tree(&[], |token, tree| {
-        let mut cursor = tree.cursor_mut(token);
-
-        eprintln!("===== Insert 8 =====");
-
-        cursor.insert_after("8".to_string());
-
-        assert_tree(&["8"], cursor.as_cursor());
-
-        eprintln!("===== Insert 4 & C =====");
-
-        cursor.move_to_root();
-        cursor.insert_before("4".to_string());
-        cursor.insert_after("C".to_string());
-
-        assert_tree(&["8", "4", "C"], cursor.as_cursor());
-
-        eprintln!("===== Insert 2 & 6 =====");
-
-        cursor.move_left();
-        cursor.insert_before("2".to_string());
-        cursor.insert_after("6".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6"], cursor.as_cursor());
-
-        eprintln!("===== Insert A & E =====");
-
-        cursor.move_to_root();
-        cursor.move_right();
-        cursor.insert_before("A".to_string());
-        cursor.insert_after("E".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6", "A", "E"], cursor.as_cursor());
-
-        eprintln!("===== Insert 1 & 3 =====");
-
-        cursor.move_to_root();
-        cursor.move_left();
-        cursor.move_left();
-        cursor.insert_before("1".to_string());
-        cursor.insert_after("3".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6", "A", "E", "1", "3"], cursor.as_cursor());
-
-        eprintln!("===== Insert 5 & 7 =====");
-
-        cursor.move_to_root();
-        cursor.move_left();
-        cursor.move_right();
-        cursor.insert_before("5".to_string());
-        cursor.insert_after("7".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7"], cursor.as_cursor());
-
-        eprintln!("===== Insert 9 & B =====");
-
-        cursor.move_to_root();
-        cursor.move_right();
-        cursor.move_left();
-        cursor.insert_before("9".to_string());
-        cursor.insert_after("B".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B"], cursor.as_cursor());
-
-        eprintln!("===== Insert D & F =====");
-
-        cursor.move_to_root();
-        cursor.move_right();
-        cursor.move_right();
-        cursor.insert_before("D".to_string());
-        cursor.insert_after("F".to_string());
-
-        assert_tree(&["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"], cursor.as_cursor());
-    });
-}
-
-#[test]
-fn cursor_mut_splice_empty() {
-    const HEX: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
-
-    with_tree_duo(&[], &[], |token, tree, splice| {
-        eprintln!("===== Splice After Empty in Empty =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-
-            cursor.splice_after(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(&[], cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(&[], &[], |token, tree, splice| {
-        eprintln!("===== Splice Before Empty in Empty =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-
-            cursor.splice_before(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(&[], cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(&[], HEX, |token, tree, splice| {
-        eprintln!("===== Splice After HEX in Empty =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-
-            cursor.splice_after(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(HEX, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(&[], HEX, |token, tree, splice| {
-        eprintln!("===== Splice Before HEX in Empty =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-
-            cursor.splice_before(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(HEX, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-}
-
-#[test]
-fn cursor_mut_splice_twilight() {
-    const HEX: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
-    const FIRST_HALF_HEX: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
-    const SECOND_HALF_HEX: &[&str] = &["C", "9", "E", "8", "A", "D", "F", "-", "-", "B"];
-
-    with_tree_duo(HEX, &[], |token, tree, splice| {
-        eprintln!("===== Splice After Empty in HEX =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            cursor.splice_after(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(HEX, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(HEX, &[], |token, tree, splice| {
-        eprintln!("===== Splice Before Empty in HEX =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            cursor.splice_before(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(HEX, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(SECOND_HALF_HEX, FIRST_HALF_HEX, |token, tree, splice| {
-        //                 9
-        //         4               C
-        //     2        6      A       E
-        //   1   3   5   8   B   -   D   F
-        //  - - - - - - 7 - - - - - - - - -
-        const RESULT: &[&str] = &["9", "4", "C", "2", "6", "A", "E", "1", "3", "5", "8", "B", "-", "D", "F", "-", "-", "-", "-", "-", "-", "7"];
-
-        eprintln!("===== Splice After First in Second =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            cursor.splice_after(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(RESULT, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-
-    with_tree_duo(FIRST_HALF_HEX, SECOND_HALF_HEX, |token, tree, splice| {
-        //                 9
-        //         4               C
-        //     2       6       A       E
-        //   1   3   5   7   B   -   D   F
-        //  - - - - - - - 8 - - - - - - - -
-        const RESULT: &[&str] = &["9", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "B", "-", "D", "F", "-", "-", "-", "-", "-", "-", "-", "8"];
-
-        eprintln!("===== Splice Before Second in First =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            cursor.splice_before(splice);
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(RESULT, cursor.as_cursor());
-        }
-
-        assert_tree(&[], splice.cursor(token));
-    });
-}
-
-#[test]
-fn cursor_mut_splice_after() {
-    const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
-    const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
-
-    const RESULTS: &[&[&str]] = &[
-        //                 4
-        //         2               D
-        //     A       3       B       F
-        //   -   1   -   -   6   C   E   G
-        //  - - - - - - - - 5 7 - - - - - -
-        &["4", "2", "D", "A", "3", "B", "F", "-", "1", "-", "-", "6", "C", "E", "G", "-", "-", "-", "-", "-", "-", "-", "-", "5", "7"],
-        //                 4
-        //         B               D
-        //     A       2       6       F
-        //   -   -   1   3   5   C   E   G
-        //  - - - - - - - - - - 7 - - - - -
-        &["4", "B", "D", "A", "2", "6", "F", "-", "-", "1", "3", "5", "C", "E", "G", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "7"],
-        //         4
-        //     C       D
-        //   B   2   6   F
-        //  A - 1 3 5 7 E G
-        &["4", "C", "D", "B", "2", "6", "F", "A", "-", "1", "3", "5", "7", "E", "G"],
-        //         4
-        //     D       E
-        //   B   2   6   F
-        //  A C 1 3 5 7 - G
-        &["4", "D", "E", "B", "2", "6", "F", "A", "C", "1", "3", "5", "7", "-", "G"],
-        //                 4
-        //         D               F
-        //     B       2       6       G
-        //   A   C   E   3   5   7   -   -
-        //  - - - - - 1 - - - - - - - - - -
-        &["4", "D", "F", "B", "2", "6", "G", "A", "C", "E", "3", "5", "7", "-", "-", "-", "-", "-", "-", "-", "1"],
-        //                 4
-        //         D               6
-        //     B       F       5       G
-        //   A   C   E   2   -   -   7   -
-        //  - - - - - - 1 3 - - - - - - - -
-        &["4", "D", "6", "B", "F", "5", "G", "A", "C", "E", "2", "-", "-", "7", "-", "-", "-", "-", "-", "-", "-", "1", "3"],
-        //         G
-        //     D       4
-        //   B   F   2   6
-        //  A C E - 1 3 5 7
-        &["G", "D", "4", "B", "F", "2", "6", "A", "C", "E", "-", "1", "3", "5", "7"],
-    ];
-
-    for index in 0..ORIGINAL.len() {
-        eprintln!("===== Splice After {} =====", index);
-
-        with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
             {
                 let mut cursor = tree.cursor_mut(token);
-                cursor.move_to(index);
 
                 cursor.splice_after(splice);
 
-                assert_eq!(Some(index), cursor.index());
-                assert_tree(&RESULTS[index], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+                assert_tree(&[], cursor.as_cursor());
             }
 
             assert_tree(&[], splice.cursor(token));
         });
-    }
-}
 
-#[test]
-fn cursor_mut_splice_before() {
-    const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
-    const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+        with_tree_duo(&[], &[], |token, tree, splice| {
+            eprintln!("===== Splice Before Empty in Empty =====");
 
-    const RESULTS: &[&[&str]] = &[
-        //         A
-        //     4       D
-        //   2   6   B   F
-        //  1 3 5 7 - C E G
-        &["A", "4", "D", "2", "6", "B", "F", "1", "3", "5", "7", "-", "C", "E", "G"],
-        //                 4
-        //         2               D
-        //     A       3       B       F
-        //   -   1   -   -   6   C   E   G
-        //  - - - - - - - - 5 7 - - - - - -
-        &["4", "2", "D", "A", "3", "B", "F", "-", "1", "-", "-", "6", "C", "E", "G", "-", "-", "-", "-", "-", "-", "-", "-", "5", "7"],
-        //                 4
-        //         B               D
-        //     A       2       6       F
-        //   -   -   1   3   5   C   E   G
-        //  - - - - - - - - - - 7 - - - - -
-        &["4", "B", "D", "A", "2", "6", "F", "-", "-", "1", "3", "5", "C", "E", "G", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "7"],
-        //         4
-        //     C       D
-        //   B   2   6   F
-        //  A - 1 3 5 7 E G
-        &["4", "C", "D", "B", "2", "6", "F", "A", "-", "1", "3", "5", "7", "E", "G"],
-        //         4
-        //     D       E
-        //   B   2   6   F
-        //  A C 1 3 5 7 - G
-        &["4", "D", "E", "B", "2", "6", "F", "A", "C", "1", "3", "5", "7", "-", "G"],
-        //                 4
-        //         D               F
-        //     B       2       6       G
-        //   A   C   E   3   5   7   -   -
-        //  - - - - - 1 - - - - - - - - - -
-        &["4", "D", "F", "B", "2", "6", "G", "A", "C", "E", "3", "5", "7", "-", "-", "-", "-", "-", "-", "-", "1"],
-        //                 4
-        //         D               6
-        //     B       F       5       G
-        //   A   C   E   2   -   -   7   -
-        //  - - - - - 1 3 - - - - - - - - -
-        &["4", "D", "6", "B", "F", "5", "G", "A", "C", "E", "2", "-", "-", "7", "-", "-", "-", "-", "-", "-", "-", "1", "3"],
-    ];
-
-    for index in 0..ORIGINAL.len() {
-        eprintln!("===== Splice Before {} =====", index);
-
-        with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
             {
                 let mut cursor = tree.cursor_mut(token);
-                cursor.move_to(index);
 
                 cursor.splice_before(splice);
 
-                assert_eq!(Some(index + SPLICE.len()), cursor.index());
-                assert_tree(&RESULTS[index], cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+                assert_tree(&[], cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+
+        with_tree_duo(&[], HEX, |token, tree, splice| {
+            eprintln!("===== Splice After HEX in Empty =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+
+                cursor.splice_after(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(HEX, cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+
+        with_tree_duo(&[], HEX, |token, tree, splice| {
+            eprintln!("===== Splice Before HEX in Empty =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+
+                cursor.splice_before(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(HEX, cursor.as_cursor());
             }
 
             assert_tree(&[], splice.cursor(token));
         });
     }
-}
 
-#[test]
-fn cursor_mut_split_twilight() {
-    const ORIGINAL: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
+    #[test]
+    fn cursor_mut_splice_twilight() {
+        const HEX: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
+        const FIRST_HALF_HEX: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+        const SECOND_HALF_HEX: &[&str] = &["C", "9", "E", "8", "A", "D", "F", "-", "-", "B"];
 
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        eprintln!("===== Split After =====");
+        with_tree_duo(HEX, &[], |token, tree, splice| {
+            eprintln!("===== Splice After Empty in HEX =====");
 
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            *split = cursor.split_after();
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(&[], cursor.as_cursor());
-        }
-
-        assert_tree(ORIGINAL, split.cursor(token));
-    });
-
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        eprintln!("===== Split Before =====");
-
-        {
-            let mut cursor = tree.cursor_mut(token);
-            cursor.move_up();
-
-            *split = cursor.split_before();
-
-            assert_twilight(cursor.as_cursor());
-            assert_tree(&[], cursor.as_cursor());
-        }
-
-        assert_tree(ORIGINAL, split.cursor(token));
-    });
-}
-
-#[test]
-fn cursor_mut_split_after() {
-    const ORIGINAL: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
-
-    const SPLITS: &[(&[&str], &[&str])] = &[
-        (&["1"], &["8", "4", "C", "2", "6", "A", "E", "-", "3", "5", "7", "9", "B", "D", "F"]),
-        (&["2", "1"], &["8", "4", "C", "3", "6", "A", "E", "-", "-", "5", "7", "9", "B", "D", "F"]),
-        (&["2", "1", "3"], &["8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F"]),
-        (&["2", "1", "4", "-", "-", "3"], &["8", "6", "C", "5", "7", "A", "E", "-", "-", "-", "-", "9", "B", "D", "F"]),
-        (&["4", "2", "5", "1", "3"], &["C", "8", "E", "6", "A", "D", "F", "-", "7", "9", "B"]),
-        (&["4", "2", "6", "1", "3", "5"], &["C", "8", "E", "7", "A", "D", "F", "-", "-", "9", "B"]),
-        (&["4", "2", "6", "1", "3", "5", "7"], &["C", "8", "E", "-", "A", "D", "F", "-", "-", "9", "B"]),
-        (&["4", "2", "8", "1", "3", "6", "-", "-", "-", "-", "-", "5", "7"], &["C", "A", "E", "9", "B", "D", "F"]),
-        (&["4", "2", "8", "1", "3", "6", "9", "-", "-", "-", "-", "5", "7"], &["C", "A", "E", "-", "B", "D", "F"]),
-        (&["4", "2", "8", "1", "3", "6", "A", "-", "-", "-", "-", "5", "7", "9"], &["C", "B", "E", "-", "-", "D", "F"]),
-        (&["8", "4", "A", "2", "6", "9", "B", "1", "3", "5", "7"], &["E", "C", "F", "-", "D"]),
-        (&["8", "4", "A", "2", "6", "9", "C", "1", "3", "5", "7", "-", "-", "B"], &["E", "D", "F"]),
-        (&["8", "4", "C", "2", "6", "A", "D", "1", "3", "5", "7", "9", "B"], &["E", "-", "F"]),
-        (&["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D"], &["F"]),
-        (ORIGINAL, &[]),
-    ];
-
-    for (index, (remainder, castaway)) in SPLITS.iter().enumerate() {
-        eprintln!("===== Split After {} =====", index);
-
-        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
             {
                 let mut cursor = tree.cursor_mut(token);
-                cursor.move_to(index);
+                cursor.move_up();
+
+                cursor.splice_after(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(HEX, cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+
+        with_tree_duo(HEX, &[], |token, tree, splice| {
+            eprintln!("===== Splice Before Empty in HEX =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+                cursor.move_up();
+
+                cursor.splice_before(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(HEX, cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+
+        with_tree_duo(SECOND_HALF_HEX, FIRST_HALF_HEX, |token, tree, splice| {
+            //                 9
+            //         4               C
+            //     2        6      A       E
+            //   1   3   5   8   B   -   D   F
+            //  - - - - - - 7 - - - - - - - - -
+            const RESULT: &[&str] = &[
+                "9", "4", "C", "2", "6", "A", "E", "1", "3", "5", "8", "B", "-", "D", "F", "-", "-", "-", "-", "-",
+                "-", "7",
+            ];
+
+            eprintln!("===== Splice After First in Second =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+                cursor.move_up();
+
+                cursor.splice_after(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(RESULT, cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+
+        with_tree_duo(FIRST_HALF_HEX, SECOND_HALF_HEX, |token, tree, splice| {
+            //                 9
+            //         4               C
+            //     2       6       A       E
+            //   1   3   5   7   B   -   D   F
+            //  - - - - - - - 8 - - - - - - - -
+            const RESULT: &[&str] = &[
+                "9", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "B", "-", "D", "F", "-", "-", "-", "-", "-",
+                "-", "-", "8",
+            ];
+
+            eprintln!("===== Splice Before Second in First =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+                cursor.move_up();
+
+                cursor.splice_before(splice);
+
+                assert_twilight(cursor.as_cursor());
+                assert_tree(RESULT, cursor.as_cursor());
+            }
+
+            assert_tree(&[], splice.cursor(token));
+        });
+    }
+
+    #[test]
+    fn cursor_mut_splice_after() {
+        const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
+        const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+
+        const RESULTS: &[&[&str]] = &[
+            //                 4
+            //         2               D
+            //     A       3       B       F
+            //   -   1   -   -   6   C   E   G
+            //  - - - - - - - - 5 7 - - - - - -
+            &[
+                "4", "2", "D", "A", "3", "B", "F", "-", "1", "-", "-", "6", "C", "E", "G", "-", "-", "-", "-", "-",
+                "-", "-", "-", "5", "7",
+            ],
+            //                 4
+            //         B               D
+            //     A       2       6       F
+            //   -   -   1   3   5   C   E   G
+            //  - - - - - - - - - - 7 - - - - -
+            &[
+                "4", "B", "D", "A", "2", "6", "F", "-", "-", "1", "3", "5", "C", "E", "G", "-", "-", "-", "-", "-",
+                "-", "-", "-", "-", "-", "7",
+            ],
+            //         4
+            //     C       D
+            //   B   2   6   F
+            //  A - 1 3 5 7 E G
+            &[
+                "4", "C", "D", "B", "2", "6", "F", "A", "-", "1", "3", "5", "7", "E", "G",
+            ],
+            //         4
+            //     D       E
+            //   B   2   6   F
+            //  A C 1 3 5 7 - G
+            &[
+                "4", "D", "E", "B", "2", "6", "F", "A", "C", "1", "3", "5", "7", "-", "G",
+            ],
+            //                 4
+            //         D               F
+            //     B       2       6       G
+            //   A   C   E   3   5   7   -   -
+            //  - - - - - 1 - - - - - - - - - -
+            &[
+                "4", "D", "F", "B", "2", "6", "G", "A", "C", "E", "3", "5", "7", "-", "-", "-", "-", "-", "-", "-", "1",
+            ],
+            //                 4
+            //         D               6
+            //     B       F       5       G
+            //   A   C   E   2   -   -   7   -
+            //  - - - - - - 1 3 - - - - - - - -
+            &[
+                "4", "D", "6", "B", "F", "5", "G", "A", "C", "E", "2", "-", "-", "7", "-", "-", "-", "-", "-", "-",
+                "-", "1", "3",
+            ],
+            //         G
+            //     D       4
+            //   B   F   2   6
+            //  A C E - 1 3 5 7
+            &[
+                "G", "D", "4", "B", "F", "2", "6", "A", "C", "E", "-", "1", "3", "5", "7",
+            ],
+        ];
+
+        for index in 0..ORIGINAL.len() {
+            eprintln!("===== Splice After {} =====", index);
+
+            with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
+                {
+                    let mut cursor = tree.cursor_mut(token);
+                    cursor.move_to(index);
+
+                    cursor.splice_after(splice);
+
+                    assert_eq!(Some(index), cursor.index());
+                    assert_tree(&RESULTS[index], cursor.as_cursor());
+                }
+
+                assert_tree(&[], splice.cursor(token));
+            });
+        }
+    }
+
+    #[test]
+    fn cursor_mut_splice_before() {
+        const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
+        const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+
+        const RESULTS: &[&[&str]] = &[
+            //         A
+            //     4       D
+            //   2   6   B   F
+            //  1 3 5 7 - C E G
+            &[
+                "A", "4", "D", "2", "6", "B", "F", "1", "3", "5", "7", "-", "C", "E", "G",
+            ],
+            //                 4
+            //         2               D
+            //     A       3       B       F
+            //   -   1   -   -   6   C   E   G
+            //  - - - - - - - - 5 7 - - - - - -
+            &[
+                "4", "2", "D", "A", "3", "B", "F", "-", "1", "-", "-", "6", "C", "E", "G", "-", "-", "-", "-", "-",
+                "-", "-", "-", "5", "7",
+            ],
+            //                 4
+            //         B               D
+            //     A       2       6       F
+            //   -   -   1   3   5   C   E   G
+            //  - - - - - - - - - - 7 - - - - -
+            &[
+                "4", "B", "D", "A", "2", "6", "F", "-", "-", "1", "3", "5", "C", "E", "G", "-", "-", "-", "-", "-",
+                "-", "-", "-", "-", "-", "7",
+            ],
+            //         4
+            //     C       D
+            //   B   2   6   F
+            //  A - 1 3 5 7 E G
+            &[
+                "4", "C", "D", "B", "2", "6", "F", "A", "-", "1", "3", "5", "7", "E", "G",
+            ],
+            //         4
+            //     D       E
+            //   B   2   6   F
+            //  A C 1 3 5 7 - G
+            &[
+                "4", "D", "E", "B", "2", "6", "F", "A", "C", "1", "3", "5", "7", "-", "G",
+            ],
+            //                 4
+            //         D               F
+            //     B       2       6       G
+            //   A   C   E   3   5   7   -   -
+            //  - - - - - 1 - - - - - - - - - -
+            &[
+                "4", "D", "F", "B", "2", "6", "G", "A", "C", "E", "3", "5", "7", "-", "-", "-", "-", "-", "-", "-", "1",
+            ],
+            //                 4
+            //         D               6
+            //     B       F       5       G
+            //   A   C   E   2   -   -   7   -
+            //  - - - - - 1 3 - - - - - - - - -
+            &[
+                "4", "D", "6", "B", "F", "5", "G", "A", "C", "E", "2", "-", "-", "7", "-", "-", "-", "-", "-", "-",
+                "-", "1", "3",
+            ],
+        ];
+
+        for index in 0..ORIGINAL.len() {
+            eprintln!("===== Splice Before {} =====", index);
+
+            with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
+                {
+                    let mut cursor = tree.cursor_mut(token);
+                    cursor.move_to(index);
+
+                    cursor.splice_before(splice);
+
+                    assert_eq!(Some(index + SPLICE.len()), cursor.index());
+                    assert_tree(&RESULTS[index], cursor.as_cursor());
+                }
+
+                assert_tree(&[], splice.cursor(token));
+            });
+        }
+    }
+
+    #[test]
+    fn cursor_mut_split_twilight() {
+        const ORIGINAL: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
+
+        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            eprintln!("===== Split After =====");
+
+            {
+                let mut cursor = tree.cursor_mut(token);
+                cursor.move_up();
 
                 *split = cursor.split_after();
 
-                assert_eq!(Some(index), cursor.index());
-                assert_tree(remainder, cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+                assert_tree(&[], cursor.as_cursor());
             }
 
-            assert_tree(castaway, split.cursor(token));
+            assert_tree(ORIGINAL, split.cursor(token));
         });
-    }
-}
-
-#[test]
-fn cursor_mut_split_before() {
-    const ORIGINAL: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
-
-    const SPLITS: &[(&[&str], &[&str])] = &[
-        (ORIGINAL, &[]),
-        (&["8", "4", "C", "2", "6", "A", "E", "-", "3", "5", "7", "9", "B", "D", "F"], &["1"]),
-        (&["8", "4", "C", "3", "6", "A", "E", "-", "-", "5", "7", "9", "B", "D", "F"], &["2", "1"]),
-        (&["8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F"], &["2", "1", "3"]),
-        (&["8", "6", "C", "5", "7", "A", "E", "-", "-", "-", "-", "9", "B", "D", "F"], &["2", "1", "4", "-", "-", "3"]),
-        (&["C", "8", "E", "6", "A", "D", "F", "-", "7", "9", "B"], &["4", "2", "5", "1", "3"]),
-        (&["C", "8", "E", "7", "A", "D", "F", "-", "-", "9", "B"], &["4", "2", "6", "1", "3", "5"]),
-        (&["C", "8", "E", "-", "A", "D", "F", "-", "-", "9", "B"], &["4", "2", "6", "1", "3", "5", "7"]),
-        (&["C", "A", "E", "9", "B", "D", "F"], &["4", "2", "8", "1", "3", "6", "-", "-", "-", "-", "-", "5", "7"]),
-        (&["C", "A", "E", "-", "B", "D", "F"], &["4", "2", "8", "1", "3", "6", "9", "-", "-", "-", "-", "5", "7"]),
-        (&["C", "B", "E", "-", "-", "D", "F"], &["4", "2", "8", "1", "3", "6", "A", "-", "-", "-", "-", "5", "7", "9"]),
-        (&["E", "C", "F", "-", "D"], &["8", "4", "A", "2", "6", "9", "B", "1", "3", "5", "7"]),
-        (&["E", "D", "F"], &["8", "4", "A", "2", "6", "9", "C", "1", "3", "5", "7", "-", "-", "B"]),
-        (&["E", "-", "F"], &["8", "4", "C", "2", "6", "A", "D", "1", "3", "5", "7", "9", "B"]),
-        (&["F"], &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D"]),
-    ];
-
-    for (index, (remainder, castaway)) in SPLITS.iter().enumerate() {
-        eprintln!("===== Split Before {} =====", index);
 
         with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            eprintln!("===== Split Before =====");
+
             {
                 let mut cursor = tree.cursor_mut(token);
-                cursor.move_to(index);
+                cursor.move_up();
 
                 *split = cursor.split_before();
 
-                assert_eq!(Some(0), cursor.index());
-                assert_tree(remainder, cursor.as_cursor());
+                assert_twilight(cursor.as_cursor());
+                assert_tree(&[], cursor.as_cursor());
             }
 
-            assert_tree(castaway, split.cursor(token));
+            assert_tree(ORIGINAL, split.cursor(token));
         });
     }
-}
 
+    #[test]
+    fn cursor_mut_split_after() {
+        const ORIGINAL: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
+
+        const SPLITS: &[(&[&str], &[&str])] = &[
+            (
+                &["1"],
+                &[
+                    "8", "4", "C", "2", "6", "A", "E", "-", "3", "5", "7", "9", "B", "D", "F",
+                ],
+            ),
+            (
+                &["2", "1"],
+                &[
+                    "8", "4", "C", "3", "6", "A", "E", "-", "-", "5", "7", "9", "B", "D", "F",
+                ],
+            ),
+            (
+                &["2", "1", "3"],
+                &[
+                    "8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F",
+                ],
+            ),
+            (
+                &["2", "1", "4", "-", "-", "3"],
+                &[
+                    "8", "6", "C", "5", "7", "A", "E", "-", "-", "-", "-", "9", "B", "D", "F",
+                ],
+            ),
+            (
+                &["4", "2", "5", "1", "3"],
+                &["C", "8", "E", "6", "A", "D", "F", "-", "7", "9", "B"],
+            ),
+            (
+                &["4", "2", "6", "1", "3", "5"],
+                &["C", "8", "E", "7", "A", "D", "F", "-", "-", "9", "B"],
+            ),
+            (
+                &["4", "2", "6", "1", "3", "5", "7"],
+                &["C", "8", "E", "-", "A", "D", "F", "-", "-", "9", "B"],
+            ),
+            (
+                &["4", "2", "8", "1", "3", "6", "-", "-", "-", "-", "-", "5", "7"],
+                &["C", "A", "E", "9", "B", "D", "F"],
+            ),
+            (
+                &["4", "2", "8", "1", "3", "6", "9", "-", "-", "-", "-", "5", "7"],
+                &["C", "A", "E", "-", "B", "D", "F"],
+            ),
+            (
+                &["4", "2", "8", "1", "3", "6", "A", "-", "-", "-", "-", "5", "7", "9"],
+                &["C", "B", "E", "-", "-", "D", "F"],
+            ),
+            (
+                &["8", "4", "A", "2", "6", "9", "B", "1", "3", "5", "7"],
+                &["E", "C", "F", "-", "D"],
+            ),
+            (
+                &["8", "4", "A", "2", "6", "9", "C", "1", "3", "5", "7", "-", "-", "B"],
+                &["E", "D", "F"],
+            ),
+            (
+                &["8", "4", "C", "2", "6", "A", "D", "1", "3", "5", "7", "9", "B"],
+                &["E", "-", "F"],
+            ),
+            (
+                &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D"],
+                &["F"],
+            ),
+            (ORIGINAL, &[]),
+        ];
+
+        for (index, (remainder, castaway)) in SPLITS.iter().enumerate() {
+            eprintln!("===== Split After {} =====", index);
+
+            with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+                {
+                    let mut cursor = tree.cursor_mut(token);
+                    cursor.move_to(index);
+
+                    *split = cursor.split_after();
+
+                    assert_eq!(Some(index), cursor.index());
+                    assert_tree(remainder, cursor.as_cursor());
+                }
+
+                assert_tree(castaway, split.cursor(token));
+            });
+        }
+    }
+
+    #[test]
+    fn cursor_mut_split_before() {
+        const ORIGINAL: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
+
+        const SPLITS: &[(&[&str], &[&str])] = &[
+            (ORIGINAL, &[]),
+            (
+                &[
+                    "8", "4", "C", "2", "6", "A", "E", "-", "3", "5", "7", "9", "B", "D", "F",
+                ],
+                &["1"],
+            ),
+            (
+                &[
+                    "8", "4", "C", "3", "6", "A", "E", "-", "-", "5", "7", "9", "B", "D", "F",
+                ],
+                &["2", "1"],
+            ),
+            (
+                &[
+                    "8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F",
+                ],
+                &["2", "1", "3"],
+            ),
+            (
+                &[
+                    "8", "6", "C", "5", "7", "A", "E", "-", "-", "-", "-", "9", "B", "D", "F",
+                ],
+                &["2", "1", "4", "-", "-", "3"],
+            ),
+            (
+                &["C", "8", "E", "6", "A", "D", "F", "-", "7", "9", "B"],
+                &["4", "2", "5", "1", "3"],
+            ),
+            (
+                &["C", "8", "E", "7", "A", "D", "F", "-", "-", "9", "B"],
+                &["4", "2", "6", "1", "3", "5"],
+            ),
+            (
+                &["C", "8", "E", "-", "A", "D", "F", "-", "-", "9", "B"],
+                &["4", "2", "6", "1", "3", "5", "7"],
+            ),
+            (
+                &["C", "A", "E", "9", "B", "D", "F"],
+                &["4", "2", "8", "1", "3", "6", "-", "-", "-", "-", "-", "5", "7"],
+            ),
+            (
+                &["C", "A", "E", "-", "B", "D", "F"],
+                &["4", "2", "8", "1", "3", "6", "9", "-", "-", "-", "-", "5", "7"],
+            ),
+            (
+                &["C", "B", "E", "-", "-", "D", "F"],
+                &["4", "2", "8", "1", "3", "6", "A", "-", "-", "-", "-", "5", "7", "9"],
+            ),
+            (
+                &["E", "C", "F", "-", "D"],
+                &["8", "4", "A", "2", "6", "9", "B", "1", "3", "5", "7"],
+            ),
+            (
+                &["E", "D", "F"],
+                &["8", "4", "A", "2", "6", "9", "C", "1", "3", "5", "7", "-", "-", "B"],
+            ),
+            (
+                &["E", "-", "F"],
+                &["8", "4", "C", "2", "6", "A", "D", "1", "3", "5", "7", "9", "B"],
+            ),
+            (
+                &["F"],
+                &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D"],
+            ),
+        ];
+
+        for (index, (remainder, castaway)) in SPLITS.iter().enumerate() {
+            eprintln!("===== Split Before {} =====", index);
+
+            with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+                {
+                    let mut cursor = tree.cursor_mut(token);
+                    cursor.move_to(index);
+
+                    *split = cursor.split_before();
+
+                    assert_eq!(Some(0), cursor.index());
+                    assert_tree(remainder, cursor.as_cursor());
+                }
+
+                assert_tree(castaway, split.cursor(token));
+            });
+        }
+    }
 } // mod tests

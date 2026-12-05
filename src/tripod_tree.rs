@@ -18,8 +18,7 @@ pub use iter::Iter;
 
 use core::{
     cell::Cell,
-    cmp,
-    mem,
+    cmp, mem,
     ops::{Bound, Range, RangeBounds},
 };
 
@@ -38,11 +37,15 @@ pub struct TripodTree<'brand, T> {
 
 impl<'brand, T> TripodTree<'brand, T> {
     /// Creates a new, empty, instance.
-    pub const fn new() -> Self { Self { root: None, } }
+    pub const fn new() -> Self {
+        Self { root: None }
+    }
 
     /// Creates a new instance, with a single value.
     pub fn singleton(value: T, token: &mut GhostToken<'brand>) -> Self {
-        Self { root: Some(Self::from_value(value, token)) }
+        Self {
+            root: Some(Self::from_value(value, token)),
+        }
     }
 
     /// Creates an iterator over the entire tree, from front to back.
@@ -105,7 +108,9 @@ impl<'brand, T> TripodTree<'brand, T> {
     }
 
     /// Returns whether the tree is empty, or not.
-    pub fn is_empty(&self) -> bool { self.root.is_none() }
+    pub fn is_empty(&self) -> bool {
+        self.root.is_none()
+    }
 
     /// Returns the number of elements in the tree.
     pub fn len(&self, token: &GhostToken<'brand>) -> usize {
@@ -374,7 +379,14 @@ impl<'brand, T> TripodTree<'brand, T> {
     //  Internal; constructs a QuarterNodePtr from a value.
     fn from_value(value: T, token: &mut GhostToken<'brand>) -> QuarterNodePtr<'brand, T> {
         let tripod = Cell::new(None);
-        let node = FullNodePtr::new(GhostCell::new(Node { size: 1, value, up: None, left: None, right: None, tripod, }));
+        let node = FullNodePtr::new(GhostCell::new(Node {
+            size: 1,
+            value,
+            up: None,
+            left: None,
+            right: None,
+            tripod,
+        }));
 
         let halves = FullNodePtr::split::<2, 2>(node);
         let (up, tripod) = HalfNodePtr::split::<1, 1>(halves.0);
@@ -394,7 +406,7 @@ impl<'brand, T> TripodTree<'brand, T> {
         debug_assert!(_node.is_aliased(_node.left.as_ref().map(|node| &**node)));
         debug_assert!(_node.is_aliased(_node.right.as_ref().map(|node| &**node)));
 
-        Self { root: Some(node), }
+        Self { root: Some(node) }
     }
 
     //  Internal;  returns the value contained within.
@@ -406,8 +418,16 @@ impl<'brand, T> TripodTree<'brand, T> {
 
     //  Internal; returns the full pointer.
     fn node_into_full(node: QuarterNodePtr<'brand, T>, token: &mut GhostToken<'brand>) -> FullNodePtr<'brand, T> {
-        let left = node.borrow_mut(token).left.take().expect("Left child - pointing to self");
-        let right = node.borrow_mut(token).right.take().expect("Right child - pointing to self");
+        let left = node
+            .borrow_mut(token)
+            .left
+            .take()
+            .expect("Left child - pointing to self");
+        let right = node
+            .borrow_mut(token)
+            .right
+            .take()
+            .expect("Right child - pointing to self");
         let tripod = node.borrow_mut(token).tripod.take().expect("Tripod - pointing to self");
 
         let main = HalfNodePtr::join(node, tripod);
@@ -489,17 +509,19 @@ impl<'brand, T> TripodTree<'brand, T> {
                 Greater => {
                     at = at - index - 1;
                     cursor.move_mut(Node::right)
-                },
-            }.expect("Successful move!");
+                }
+            }
+            .expect("Successful move!");
         }
 
         cursor.into_inner().map(|node| &mut node.value)
     }
-
 }
 
 impl<'brand, T> Default for TripodTree<'brand, T> {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// The side of a child.
@@ -561,12 +583,15 @@ impl<'brand, T> Node<'brand, T> {
 
     //  Internal; checks whether a referecen to a node is aliased to another.
     fn is_aliased(&self, node: Option<&GhostNode<'brand, T>>) -> bool {
-        node.map(|node| self as *const _ as *const u8 == node as *const _ as *const u8).unwrap_or(false)
+        node.map(|node| self as *const _ as *const u8 == node as *const _ as *const u8)
+            .unwrap_or(false)
     }
 
     //  Internal; retunrns whether hte node is a child, and on which side.
     fn is_child(&self, token: &GhostToken<'brand>) -> Option<Side> {
-        self.up.as_ref().and_then(|parent| self.is_child_of(parent.borrow(token)))
+        self.up
+            .as_ref()
+            .and_then(|parent| self.is_child_of(parent.borrow(token)))
     }
 
     //  Internal; returns whether the node is a child, and which.
@@ -591,21 +616,33 @@ impl<'brand, T> Node<'brand, T> {
     fn left(&self) -> Option<&GhostNode<'brand, T>> {
         //  In practice, the `self.left` is not, typically, empty, although this property can be violated during manipulations.
         let result = self.left.as_ref().map(|node| &**node);
-        if self.is_aliased(result) { None } else { result }
+        if self.is_aliased(result) {
+            None
+        } else {
+            result
+        }
     }
 
     //  Internal; returns a reference to the right node, if any.
     fn right(&self) -> Option<&GhostNode<'brand, T>> {
         //  In practice, the `self.right` is not, typically, empty, although this property can be violated during manipulations.
         let result = self.right.as_ref().map(|node| &**node);
-        if self.is_aliased(result) { None } else { result }
+        if self.is_aliased(result) {
+            None
+        } else {
+            result
+        }
     }
 
     //  Internal; returns a reference to the right node, if any.
     fn child(&self, side: Side) -> Option<&GhostNode<'brand, T>> {
         //  In practice, the child is not, typically, empty, although this property can be violated during manipulations.
         let result = self.child_ref(side).as_ref().map(|node| &**node);
-        if self.is_aliased(result) { None } else { result }
+        if self.is_aliased(result) {
+            None
+        } else {
+            result
+        }
     }
 
     //  Internal; replaces the appropriate child.
@@ -645,7 +682,9 @@ impl<'brand, T> Node<'brand, T> {
     }
 
     //  Internal; deploys the tripod.
-    fn deploy(&self) -> QuarterNodePtr<'brand, T> { self.tripod.take().expect("Tripod not to be None") }
+    fn deploy(&self) -> QuarterNodePtr<'brand, T> {
+        self.tripod.take().expect("Tripod not to be None")
+    }
 
     //  Internal; retracts the tripod.
     fn retract(&self, tripod: QuarterNodePtr<'brand, T>) {
@@ -670,348 +709,392 @@ type FullNodePtr<'brand, T> = StaticRc<GhostNode<'brand, T>, 4, 4>;
 #[cfg(test)]
 mod tests {
 
-use std::panic::{self, AssertUnwindSafe};
+    use std::panic::{self, AssertUnwindSafe};
 
-use super::*;
+    use super::*;
 
-#[track_caller]
-pub(super) fn assert_tree(expected: &[&str], cursor: Cursor<'_, '_, String>) {
-    let flat = flatten(cursor);
+    #[track_caller]
+    pub(super) fn assert_tree(expected: &[&str], cursor: Cursor<'_, '_, String>) {
+        let flat = flatten(cursor);
 
-    assert_eq!(expected, flat);
-}
+        assert_eq!(expected, flat);
+    }
 
-#[track_caller]
-fn assert_element(expected: Option<&str>, actual: Option<&String>) {
-    assert_eq!(expected, actual.map(String::as_str));
-}
+    #[track_caller]
+    fn assert_element(expected: Option<&str>, actual: Option<&String>) {
+        assert_eq!(expected, actual.map(String::as_str));
+    }
 
-#[cfg(feature = "experimental-ghost-cursor")]
-#[track_caller]
-fn assert_element_mut(expected: Option<&str>, actual: Option<&mut String>) {
-    assert_eq!(expected, actual.map(|s| &**s));
-}
+    #[cfg(feature = "experimental-ghost-cursor")]
+    #[track_caller]
+    fn assert_element_mut(expected: Option<&str>, actual: Option<&mut String>) {
+        assert_eq!(expected, actual.map(|s| &**s));
+    }
 
-#[test]
-fn tree_new() {
-    with_tree(&[][..], |token, tree| {
-        assert_tree(&[][..], tree.cursor(token));
-    });
-}
+    #[test]
+    fn tree_new() {
+        with_tree(&[][..], |token, tree| {
+            assert_tree(&[][..], tree.cursor(token));
+        });
+    }
 
-#[test]
-fn tree_test() {
-    let sample = ["Root", "Left", "Right", "LL", "LR", "RL", "RR"];
+    #[test]
+    fn tree_test() {
+        let sample = ["Root", "Left", "Right", "LL", "LR", "RL", "RR"];
 
-    with_tree(&sample[..], |token, tree| {
-        assert_tree(&sample[..], tree.cursor(token));
-    });
+        with_tree(&sample[..], |token, tree| {
+            assert_tree(&sample[..], tree.cursor(token));
+        });
 
-    let holes = ["Root", "Left", "Right", "-", "LR", "RL"];
+        let holes = ["Root", "Left", "Right", "-", "LR", "RL"];
 
-    with_tree(&holes[..], |token, tree| {
-        assert_tree(&holes[..], tree.cursor(token));
-    });
-}
+        with_tree(&holes[..], |token, tree| {
+            assert_tree(&holes[..], tree.cursor(token));
+        });
+    }
 
-#[test]
-fn tree_access() {
-    const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+    #[test]
+    fn tree_access() {
+        const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
 
-    with_tree(TREE, |token, tree| {
-        assert_element(Some("1"), tree.front(token));
-        assert_element(Some("7"), tree.back(token));
+        with_tree(TREE, |token, tree| {
+            assert_element(Some("1"), tree.front(token));
+            assert_element(Some("7"), tree.back(token));
 
-        assert_element(Some("1"), tree.at(0, token));
-        assert_element(Some("2"), tree.at(1, token));
-        assert_element(Some("3"), tree.at(2, token));
-        assert_element(Some("4"), tree.at(3, token));
-        assert_element(Some("5"), tree.at(4, token));
-        assert_element(Some("6"), tree.at(5, token));
-        assert_element(Some("7"), tree.at(6, token));
-        assert_element(None, tree.at(7, token));
-    });
-}
+            assert_element(Some("1"), tree.at(0, token));
+            assert_element(Some("2"), tree.at(1, token));
+            assert_element(Some("3"), tree.at(2, token));
+            assert_element(Some("4"), tree.at(3, token));
+            assert_element(Some("5"), tree.at(4, token));
+            assert_element(Some("6"), tree.at(5, token));
+            assert_element(Some("7"), tree.at(6, token));
+            assert_element(None, tree.at(7, token));
+        });
+    }
 
-#[cfg(feature = "experimental-ghost-cursor")]
-#[test]
-fn tree_access_mut() {
-    const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+    #[cfg(feature = "experimental-ghost-cursor")]
+    #[test]
+    fn tree_access_mut() {
+        const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
 
-    with_tree(TREE, |token, tree| {
-        assert_element_mut(Some("1"), tree.front_mut(token));
-        assert_element_mut(Some("7"), tree.back_mut(token));
+        with_tree(TREE, |token, tree| {
+            assert_element_mut(Some("1"), tree.front_mut(token));
+            assert_element_mut(Some("7"), tree.back_mut(token));
 
-        assert_element_mut(Some("1"), tree.at_mut(0, token));
-        assert_element_mut(Some("2"), tree.at_mut(1, token));
-        assert_element_mut(Some("3"), tree.at_mut(2, token));
-        assert_element_mut(Some("4"), tree.at_mut(3, token));
-        assert_element_mut(Some("5"), tree.at_mut(4, token));
-        assert_element_mut(Some("6"), tree.at_mut(5, token));
-        assert_element_mut(Some("7"), tree.at_mut(6, token));
-        assert_element_mut(None, tree.at_mut(7, token));
-    });
-}
+            assert_element_mut(Some("1"), tree.at_mut(0, token));
+            assert_element_mut(Some("2"), tree.at_mut(1, token));
+            assert_element_mut(Some("3"), tree.at_mut(2, token));
+            assert_element_mut(Some("4"), tree.at_mut(3, token));
+            assert_element_mut(Some("5"), tree.at_mut(4, token));
+            assert_element_mut(Some("6"), tree.at_mut(5, token));
+            assert_element_mut(Some("7"), tree.at_mut(6, token));
+            assert_element_mut(None, tree.at_mut(7, token));
+        });
+    }
 
-#[test]
-fn tree_pop_push() {
-    const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+    #[test]
+    fn tree_pop_push() {
+        const TREE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
 
-    with_tree(TREE, |token, tree| {
-        assert_tree(TREE, tree.cursor(token));
+        with_tree(TREE, |token, tree| {
+            assert_tree(TREE, tree.cursor(token));
 
-        assert_eq!(Some("1".to_string()), tree.pop_front(token));
-        assert_tree(&["4", "2", "6", "-", "3", "5", "7"], tree.cursor(token));
+            assert_eq!(Some("1".to_string()), tree.pop_front(token));
+            assert_tree(&["4", "2", "6", "-", "3", "5", "7"], tree.cursor(token));
 
-        assert_eq!(Some("7".to_string()), tree.pop_back(token));
-        assert_tree(&["4", "2", "6", "-", "3", "5"], tree.cursor(token));
+            assert_eq!(Some("7".to_string()), tree.pop_back(token));
+            assert_tree(&["4", "2", "6", "-", "3", "5"], tree.cursor(token));
 
-        tree.push_front("1".to_string(), token);
-        assert_tree(&["4", "2", "6", "1", "3", "5"], tree.cursor(token));
+            tree.push_front("1".to_string(), token);
+            assert_tree(&["4", "2", "6", "1", "3", "5"], tree.cursor(token));
 
-        tree.push_back("7".to_string(), token);
-        assert_tree(TREE, tree.cursor(token));
-    });
-}
+            tree.push_back("7".to_string(), token);
+            assert_tree(TREE, tree.cursor(token));
+        });
+    }
 
-#[test]
-fn tree_append() {
-    const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
-    const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+    #[test]
+    fn tree_append() {
+        const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
+        const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
 
-    with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
-        tree.append(splice, token);
+        with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
+            tree.append(splice, token);
 
-        //         G
-        //     D       4
-        //   B   F   2   6
-        //  A C E - 1 3 5 7
-        assert_tree(&["G", "D", "4", "B", "F", "2", "6", "A", "C", "E", "-", "1", "3", "5", "7"], tree.cursor(token));
-        assert_tree(&[], splice.cursor(token));
-    });
-}
+            //         G
+            //     D       4
+            //   B   F   2   6
+            //  A C E - 1 3 5 7
+            assert_tree(
+                &[
+                    "G", "D", "4", "B", "F", "2", "6", "A", "C", "E", "-", "1", "3", "5", "7",
+                ],
+                tree.cursor(token),
+            );
+            assert_tree(&[], splice.cursor(token));
+        });
+    }
 
-#[test]
-fn tree_prepend() {
-    const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
-    const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
+    #[test]
+    fn tree_prepend() {
+        const ORIGINAL: &[&str] = &["D", "B", "F", "A", "C", "E", "G"];
+        const SPLICE: &[&str] = &["4", "2", "6", "1", "3", "5", "7"];
 
-    with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
-        tree.prepend(splice, token);
+        with_tree_duo(ORIGINAL, SPLICE, |token, tree, splice| {
+            tree.prepend(splice, token);
 
-        //         A
-        //     4       D
-        //   2   6   B   F
-        //  1 3 5 7 - C E G
-        assert_tree(&["A", "4", "D", "2", "6", "B", "F", "1", "3", "5", "7", "-", "C", "E", "G"], tree.cursor(token));
-        assert_tree(&[], splice.cursor(token));
-    });
-}
+            //         A
+            //     4       D
+            //   2   6   B   F
+            //  1 3 5 7 - C E G
+            assert_tree(
+                &[
+                    "A", "4", "D", "2", "6", "B", "F", "1", "3", "5", "7", "-", "C", "E", "G",
+                ],
+                tree.cursor(token),
+            );
+            assert_tree(&[], splice.cursor(token));
+        });
+    }
 
-#[test]
-fn tree_split_off() {
-    const ORIGINAL: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
+    #[test]
+    fn tree_split_off() {
+        const ORIGINAL: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
 
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        *split = tree.split_off(3, token);
+        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            *split = tree.split_off(3, token);
 
-        assert_tree(&["2", "1", "3"], tree.cursor(token));
-        //         8
-        //     6       C
-        //   4   7   A   E
-        //  - 5 - - 9 B D F
-        assert_tree(&["8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F"], split.cursor(token));
-    });
-}
+            assert_tree(&["2", "1", "3"], tree.cursor(token));
+            //         8
+            //     6       C
+            //   4   7   A   E
+            //  - 5 - - 9 B D F
+            assert_tree(
+                &[
+                    "8", "6", "C", "4", "7", "A", "E", "-", "5", "-", "-", "9", "B", "D", "F",
+                ],
+                split.cursor(token),
+            );
+        });
+    }
 
-#[test]
-fn tree_split() {
-    const ORIGINAL: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
+    #[test]
+    fn tree_split() {
+        const ORIGINAL: &[&str] = &[
+            "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+        ];
 
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        eprintln!("===== Split Across Root =====");
+        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            eprintln!("===== Split Across Root =====");
 
-        const RANGE: Range<usize> = 3..11;
+            const RANGE: Range<usize> = 3..11;
 
-        *split = tree.split(RANGE, token);
+            *split = tree.split(RANGE, token);
 
-        //     C
-        //   2   E
-        //  1 3 D F
-        assert_tree(&["C", "2", "E", "1", "3", "D", "F"], tree.cursor(token));
-        //         8
-        //     6       A
-        //   4   7   9   B
-        //  - 5 - - - - - -
-        assert_tree(&["8", "6", "A", "4", "7", "9", "B", "-", "5"], split.cursor(token));
+            //     C
+            //   2   E
+            //  1 3 D F
+            assert_tree(&["C", "2", "E", "1", "3", "D", "F"], tree.cursor(token));
+            //         8
+            //     6       A
+            //   4   7   9   B
+            //  - 5 - - - - - -
+            assert_tree(&["8", "6", "A", "4", "7", "9", "B", "-", "5"], split.cursor(token));
 
-        assert_eq!(RANGE.count(), split.len(token));
-    });
+            assert_eq!(RANGE.count(), split.len(token));
+        });
 
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        eprintln!("===== Split Left Sub-Tree =====");
+        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            eprintln!("===== Split Left Sub-Tree =====");
 
-        const RANGE: Range<usize> = 3..6;
+            const RANGE: Range<usize> = 3..6;
 
-        *split = tree.split(RANGE, token);
+            *split = tree.split(RANGE, token);
 
-        //         8
-        //     2       C
-        //   1   3   A   E
-        //  - - - 7 9 B D F
-        assert_tree(&["8", "2", "C", "1", "3", "A", "E", "-", "-", "-", "7", "9", "B", "D", "F"], tree.cursor(token));
-        //   5
-        //  4 6
-        assert_tree(&["5", "4", "6"], split.cursor(token));
+            //         8
+            //     2       C
+            //   1   3   A   E
+            //  - - - 7 9 B D F
+            assert_tree(
+                &[
+                    "8", "2", "C", "1", "3", "A", "E", "-", "-", "-", "7", "9", "B", "D", "F",
+                ],
+                tree.cursor(token),
+            );
+            //   5
+            //  4 6
+            assert_tree(&["5", "4", "6"], split.cursor(token));
 
-        assert_eq!(RANGE.count(), split.len(token));
-    });
+            assert_eq!(RANGE.count(), split.len(token));
+        });
 
-    with_tree_duo(ORIGINAL, &[], |token, tree, split| {
-        eprintln!("===== Split Right Sub-Tree =====");
+        with_tree_duo(ORIGINAL, &[], |token, tree, split| {
+            eprintln!("===== Split Right Sub-Tree =====");
 
-        const RANGE: Range<usize> = 8..12;
+            const RANGE: Range<usize> = 8..12;
 
-        *split = tree.split(RANGE, token);
+            *split = tree.split(RANGE, token);
 
-        //         4
-        //     2       8
-        //   1   3   6   E
-        //  - - - - 5 7 D F
-        assert_tree(&["4", "2", "8", "1", "3", "6", "E", "-", "-", "-", "-", "5", "7", "D", "F"], tree.cursor(token));
-        //     A
-        //   9   C
-        //  - - B -
-        assert_tree(&["A", "9", "C", "-", "-", "B"], split.cursor(token));
+            //         4
+            //     2       8
+            //   1   3   6   E
+            //  - - - - 5 7 D F
+            assert_tree(
+                &[
+                    "4", "2", "8", "1", "3", "6", "E", "-", "-", "-", "-", "5", "7", "D", "F",
+                ],
+                tree.cursor(token),
+            );
+            //     A
+            //   9   C
+            //  - - B -
+            assert_tree(&["A", "9", "C", "-", "-", "B"], split.cursor(token));
 
-        assert_eq!(RANGE.count(), split.len(token));
-    });
-}
+            assert_eq!(RANGE.count(), split.len(token));
+        });
+    }
 
-pub(super) fn with_tree<R, F>(flat: &[&str], fun: F) -> R
-where
-    F: for<'brand> FnOnce(&mut GhostToken<'brand>, &mut TripodTree<'brand, String>) -> R,
-{
-    GhostToken::new(|mut token| {
-        let mut tree = inflate(flat, &mut token);
-
-        let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut tree)));
-
-        tree.clear(&mut token);
-
-        result.expect("No Panic")
-    })
-}
-
-pub(super) fn with_tree_duo<R, F>(first: &[&str], second: &[&str], fun: F) -> R
-where
-    F: for<'brand> FnOnce(&mut GhostToken<'brand>, &mut TripodTree<'brand, String>, &mut TripodTree<'brand, String>) -> R,
-{
-    GhostToken::new(|mut token| {
-        let mut first = inflate(first, &mut token);
-        let mut second = inflate(second, &mut token);
-
-        let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut first, &mut second)));
-
-        first.clear(&mut token);
-        second.clear(&mut token);
-
-        result.expect("No Panic")
-    })
-}
-
-pub(super) fn inflate<'brand>(flat: &[&str], token: &mut GhostToken<'brand>) -> TripodTree<'brand, String> {
-    fn set_child<'brand>(
-        node: &QuarterNodePtr<'brand, String>,
-        side: Side,
-        child: QuarterNodePtr<'brand, String>,
-        token: &mut GhostToken<'brand>)
+    pub(super) fn with_tree<R, F>(flat: &[&str], fun: F) -> R
+    where
+        F: for<'brand> FnOnce(&mut GhostToken<'brand>, &mut TripodTree<'brand, String>) -> R,
     {
-        let child_tripod = child.borrow(token).deploy();
-        let child_size = child_tripod.borrow(token).size;
+        GhostToken::new(|mut token| {
+            let mut tree = inflate(flat, &mut token);
 
-        let current = node.borrow_mut(token).replace_child(side, child);
-        node.borrow_mut(token).size += child_size;
+            let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut tree)));
 
-        child_tripod.borrow_mut(token).up = current;
+            tree.clear(&mut token);
 
-        super::retract(child_tripod, token);
+            result.expect("No Panic")
+        })
     }
 
-    fn inflate_impl<'brand>(index: usize, flat: &[&str], token: &mut GhostToken<'brand>) -> Option<QuarterNodePtr<'brand, String>> {
-        if index >= flat.len() || flat[index].is_empty() || flat[index] == "-" {
-            return None;
-        }
+    pub(super) fn with_tree_duo<R, F>(first: &[&str], second: &[&str], fun: F) -> R
+    where
+        F: for<'brand> FnOnce(
+            &mut GhostToken<'brand>,
+            &mut TripodTree<'brand, String>,
+            &mut TripodTree<'brand, String>,
+        ) -> R,
+    {
+        GhostToken::new(|mut token| {
+            let mut first = inflate(first, &mut token);
+            let mut second = inflate(second, &mut token);
 
-        let node = TripodTree::from_value(flat[index].to_string(), token);
+            let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut first, &mut second)));
 
-        if let Some(left) = inflate_impl(left_child_index(index), flat, token) {
-            set_child(&node, Side::Left, left, token);
-        }
-        if let Some(right) = inflate_impl(right_child_index(index), flat, token) {
-            set_child(&node, Side::Right, right, token);
-        }
+            first.clear(&mut token);
+            second.clear(&mut token);
 
-        Some(node)
+            result.expect("No Panic")
+        })
     }
 
-    let mut tree = TripodTree::new();
+    pub(super) fn inflate<'brand>(flat: &[&str], token: &mut GhostToken<'brand>) -> TripodTree<'brand, String> {
+        fn set_child<'brand>(
+            node: &QuarterNodePtr<'brand, String>,
+            side: Side,
+            child: QuarterNodePtr<'brand, String>,
+            token: &mut GhostToken<'brand>,
+        ) {
+            let child_tripod = child.borrow(token).deploy();
+            let child_size = child_tripod.borrow(token).size;
 
-    tree.root = inflate_impl(0, flat, token);
+            let current = node.borrow_mut(token).replace_child(side, child);
+            node.borrow_mut(token).size += child_size;
 
-    tree
-}
+            child_tripod.borrow_mut(token).up = current;
 
-pub(super) fn flatten(mut cursor: Cursor<'_, '_, String>) -> Vec<String> {
-    fn set(element: String, index: usize, flat: &mut Vec<String>) {
-        if index >= flat.len() {
-            flat.resize(index + 1, "-".to_string());
+            super::retract(child_tripod, token);
         }
 
-        flat[index] = element;
+        fn inflate_impl<'brand>(
+            index: usize,
+            flat: &[&str],
+            token: &mut GhostToken<'brand>,
+        ) -> Option<QuarterNodePtr<'brand, String>> {
+            if index >= flat.len() || flat[index].is_empty() || flat[index] == "-" {
+                return None;
+            }
+
+            let node = TripodTree::from_value(flat[index].to_string(), token);
+
+            if let Some(left) = inflate_impl(left_child_index(index), flat, token) {
+                set_child(&node, Side::Left, left, token);
+            }
+            if let Some(right) = inflate_impl(right_child_index(index), flat, token) {
+                set_child(&node, Side::Right, right, token);
+            }
+
+            Some(node)
+        }
+
+        let mut tree = TripodTree::new();
+
+        tree.root = inflate_impl(0, flat, token);
+
+        tree
     }
 
-    fn flatten_impl(cursor: Cursor<'_, '_, String>, index: usize, flat: &mut Vec<String>) {
-        let size = if let Some(current) = cursor.current() {
-            set(current.clone(), index, flat);
-            cursor.range().len()
-        } else {
-            return;
-        };
+    pub(super) fn flatten(mut cursor: Cursor<'_, '_, String>) -> Vec<String> {
+        fn set(element: String, index: usize, flat: &mut Vec<String>) {
+            if index >= flat.len() {
+                flat.resize(index + 1, "-".to_string());
+            }
 
-        let left_size = {
-            let mut clone = cursor;
-            clone.move_left();
-            flatten_impl(clone, left_child_index(index), flat);
-            clone.range().len()
-        };
+            flat[index] = element;
+        }
 
-        let right_size = {
-            let mut clone = cursor;
-            clone.move_right();
-            flatten_impl(clone, right_child_index(index), flat);
-            clone.range().len()
-        };
+        fn flatten_impl(cursor: Cursor<'_, '_, String>, index: usize, flat: &mut Vec<String>) {
+            let size = if let Some(current) = cursor.current() {
+                set(current.clone(), index, flat);
+                cursor.range().len()
+            } else {
+                return;
+            };
 
-        assert_eq!(
-            size, 1 + left_size + right_size,
-            "{} (at {:?}) != 1 + {} (at {:?}) + {} (at {:?})",
-            size, cursor.current(),
-            left_size, cursor.peek_left(),
-            right_size, cursor.peek_right()
-        );
+            let left_size = {
+                let mut clone = cursor;
+                clone.move_left();
+                flatten_impl(clone, left_child_index(index), flat);
+                clone.range().len()
+            };
+
+            let right_size = {
+                let mut clone = cursor;
+                clone.move_right();
+                flatten_impl(clone, right_child_index(index), flat);
+                clone.range().len()
+            };
+
+            assert_eq!(
+                size,
+                1 + left_size + right_size,
+                "{} (at {:?}) != 1 + {} (at {:?}) + {} (at {:?})",
+                size,
+                cursor.current(),
+                left_size,
+                cursor.peek_left(),
+                right_size,
+                cursor.peek_right()
+            );
+        }
+
+        cursor.move_to_root();
+
+        let mut flat = vec![];
+        flatten_impl(cursor, 0, &mut flat);
+
+        flat
     }
 
-    cursor.move_to_root();
+    fn left_child_index(index: usize) -> usize {
+        2 * index + 1
+    }
 
-    let mut flat = vec!();
-    flatten_impl(cursor, 0, &mut flat);
-
-    flat
-}
-
-fn left_child_index(index: usize) -> usize { 2 * index + 1 }
-
-fn right_child_index(index: usize) -> usize { 2 * index + 2 }
-
+    fn right_child_index(index: usize) -> usize {
+        2 * index + 2
+    }
 } // mod tests

@@ -11,11 +11,9 @@ pub struct Iter<'a, 'brand, T> {
 impl<'a, 'brand, T> Iter<'a, 'brand, T> {
     /// Creates a new instance of the Iter.
     pub fn new(token: &'a GhostToken<'brand>, list: &'a LinkedList<'brand, T>) -> Self {
-        let head_tail = list.head_tail.as_ref().map(|head_tail| {
-            (&*head_tail.0, &*head_tail.1)
-        });
+        let head_tail = list.head_tail.as_ref().map(|head_tail| (&*head_tail.0, &*head_tail.1));
 
-        Self { token, head_tail, }
+        Self { token, head_tail }
     }
 }
 
@@ -62,79 +60,78 @@ impl<'a, 'brand, T> DoubleEndedIterator for Iter<'a, 'brand, T> {
 #[cfg(test)]
 mod tests {
 
-use super::super::tests::with_list;
-use super::*;
+    use super::super::tests::with_list;
+    use super::*;
 
-#[test]
-fn empty() {
-    with_list::<String, _, _>(vec!(), |token, list| {
-        let mut iterator = Iter::new(token, list);
+    #[test]
+    fn empty() {
+        with_list::<String, _, _>(vec![], |token, list| {
+            let mut iterator = Iter::new(token, list);
 
-        assert_eq!(None, iterator.next());
-        assert_eq!(None, iterator.next_back());
-    });
-}
+            assert_eq!(None, iterator.next());
+            assert_eq!(None, iterator.next_back());
+        });
+    }
 
-#[test]
-fn forward() {
-    let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
+    #[test]
+    fn forward() {
+        let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
 
-    with_list(vec, |token, list| {
-        let mut iterator = Iter::new(token, list);
+        with_list(vec, |token, list| {
+            let mut iterator = Iter::new(token, list);
 
-        assert_eq!(Some("0"), iterator.next().map(String::as_str));
-        assert_eq!(Some("1"), iterator.next().map(String::as_str));
-        assert_eq!(Some("2"), iterator.next().map(String::as_str));
-        assert_eq!(Some("3"), iterator.next().map(String::as_str));
-        assert_eq!(None, iterator.next());
-    });
-}
+            assert_eq!(Some("0"), iterator.next().map(String::as_str));
+            assert_eq!(Some("1"), iterator.next().map(String::as_str));
+            assert_eq!(Some("2"), iterator.next().map(String::as_str));
+            assert_eq!(Some("3"), iterator.next().map(String::as_str));
+            assert_eq!(None, iterator.next());
+        });
+    }
 
-#[test]
-fn backward() {
-    let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
+    #[test]
+    fn backward() {
+        let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
 
-    with_list(vec, |token, list| {
-        let mut iterator = Iter::new(token, list);
+        with_list(vec, |token, list| {
+            let mut iterator = Iter::new(token, list);
 
-        assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("1"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("0"), iterator.next_back().map(String::as_str));
-        assert_eq!(None, iterator.next_back());
-    });
-}
+            assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("1"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("0"), iterator.next_back().map(String::as_str));
+            assert_eq!(None, iterator.next_back());
+        });
+    }
 
-#[test]
-fn alternate() {
-    let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
+    #[test]
+    fn alternate() {
+        let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
 
-    with_list(vec, |token, list| {
-        let mut iterator = Iter::new(token, list);
+        with_list(vec, |token, list| {
+            let mut iterator = Iter::new(token, list);
 
-        assert_eq!(Some("0"), iterator.next().map(String::as_str));
-        assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("1"), iterator.next().map(String::as_str));
-        assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
-        assert_eq!(None, iterator.next());
-        assert_eq!(None, iterator.next_back());
-    });
-}
+            assert_eq!(Some("0"), iterator.next().map(String::as_str));
+            assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("1"), iterator.next().map(String::as_str));
+            assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
+            assert_eq!(None, iterator.next());
+            assert_eq!(None, iterator.next_back());
+        });
+    }
 
-#[test]
-fn alternate_other() {
-    let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
+    #[test]
+    fn alternate_other() {
+        let vec: Vec<_> = (0..4).map(|n| n.to_string()).collect();
 
-    with_list(vec, |token, list| {
-        let mut iterator = Iter::new(token, list);
+        with_list(vec, |token, list| {
+            let mut iterator = Iter::new(token, list);
 
-        assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("0"), iterator.next().map(String::as_str));
-        assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
-        assert_eq!(Some("1"), iterator.next().map(String::as_str));
-        assert_eq!(None, iterator.next_back());
-        assert_eq!(None, iterator.next());
-    });
-}
-
+            assert_eq!(Some("3"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("0"), iterator.next().map(String::as_str));
+            assert_eq!(Some("2"), iterator.next_back().map(String::as_str));
+            assert_eq!(Some("1"), iterator.next().map(String::as_str));
+            assert_eq!(None, iterator.next_back());
+            assert_eq!(None, iterator.next());
+        });
+    }
 } // mod tests

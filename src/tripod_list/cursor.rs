@@ -17,7 +17,12 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     pub fn new_front(token: &'a GhostToken<'brand>, list: &'a TripodList<'brand, T>) -> Self {
         let node = list.head_tail.as_ref().map(|head_tail| &*head_tail.0);
 
-        Self { token, index: 0, node, list, }
+        Self {
+            token,
+            index: 0,
+            node,
+            list,
+        }
     }
 
     /// Creates a new instance pointing to the back element of the list, if any.
@@ -25,7 +30,12 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
         let node = list.head_tail.as_ref().map(|head_tail| &*head_tail.1);
         let index = list.len().checked_sub(1).unwrap_or(0);
 
-        Self { token, index, node, list, }
+        Self {
+            token,
+            index,
+            node,
+            list,
+        }
     }
 
     /// Returns a triplet (iterator, iterator) in which:
@@ -53,7 +63,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     /// Returns the index of the element pointed to by the cursor in the list.
     ///
     /// If the cursor currently points to the "twilight" non-element, returns None.
-    pub fn index(&self) -> Option<usize> { self.node.map(|_| self.index) }
+    pub fn index(&self) -> Option<usize> {
+        self.node.map(|_| self.index)
+    }
 
     /// Moves the cursor to the next element, if any.
     ///
@@ -84,13 +96,19 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
     }
 
     /// Returns a reference to the current element, if any.
-    pub fn current(&self) -> Option<&'a T> { self.node.map(|node| &node.borrow(self.token).value) }
+    pub fn current(&self) -> Option<&'a T> {
+        self.node.map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the next element, if any.
-    pub fn peek_next(&self) -> Option<&'a T> { self.peek_next_node().map(|node| &node.borrow(self.token).value) }
+    pub fn peek_next(&self) -> Option<&'a T> {
+        self.peek_next_node().map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the previous element, if any.
-    pub fn peek_prev(&self) -> Option<&'a T> { self.peek_prev_node().map(|node| &node.borrow(self.token).value) }
+    pub fn peek_prev(&self) -> Option<&'a T> {
+        self.peek_prev_node().map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&'a GhostNode<'brand, T>> {
@@ -112,7 +130,9 @@ impl<'a, 'brand, T> Cursor<'a, 'brand, T> {
 }
 
 impl<'a, 'brand, T> Clone for Cursor<'a, 'brand, T> {
-    fn clone(&self) -> Self { *self }
+    fn clone(&self) -> Self {
+        *self
+    }
 }
 
 impl<'a, 'brand, T> Copy for Cursor<'a, 'brand, T> {}
@@ -141,17 +161,33 @@ pub struct CursorMut<'a, 'brand, T> {
 impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     /// Creates a new instance pointing to the front element of the list, if any.
     pub fn new_front(token: &'a mut GhostToken<'brand>, list: &'a mut TripodList<'brand, T>) -> Self {
-        let node = list.head_tail.as_ref().map(|head_tail| head_tail.0.borrow(token).deploy());
+        let node = list
+            .head_tail
+            .as_ref()
+            .map(|head_tail| head_tail.0.borrow(token).deploy());
 
-        Self { token, index: 0, node, list, }
+        Self {
+            token,
+            index: 0,
+            node,
+            list,
+        }
     }
 
     /// Creates a new instance pointing to the back element of the list, if any.
     pub fn new_back(token: &'a mut GhostToken<'brand>, list: &'a mut TripodList<'brand, T>) -> Self {
-        let node = list.head_tail.as_ref().map(|head_tail| head_tail.1.borrow(token).deploy());
+        let node = list
+            .head_tail
+            .as_ref()
+            .map(|head_tail| head_tail.1.borrow(token).deploy());
         let index = list.len().checked_sub(1).unwrap_or(0);
 
-        Self { token, index, node, list, }
+        Self {
+            token,
+            index,
+            node,
+            list,
+        }
     }
 
     /// Returns a read-only cursor pointing to the current element.
@@ -161,13 +197,20 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         let node = self.node.as_ref().map(|rc| &**rc);
         let list = &*self.list;
 
-        Cursor { token, index, node, list, }
-    } 
+        Cursor {
+            token,
+            index,
+            node,
+            list,
+        }
+    }
 
     /// Returns the index of the element pointed to by the cursor in the list.
     ///
     /// If the cursor currently points to the "twilight" non-element, returns None.
-    pub fn index(&self) -> Option<usize> { self.node.as_ref().map(|_| self.index) }
+    pub fn index(&self) -> Option<usize> {
+        self.node.as_ref().map(|_| self.index)
+    }
 
     /// Moves the cursor to the next element, if any.
     ///
@@ -210,14 +253,18 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
     /// #   Deviation
     ///
     /// It is not possible to return a mutable reference, safely.
-    pub fn peek_next(&self) -> Option<&T> { self.peek_next_node().map(|node| &node.borrow(self.token).value) }
+    pub fn peek_next(&self) -> Option<&T> {
+        self.peek_next_node().map(|node| &node.borrow(self.token).value)
+    }
 
     /// Returns a reference to the previous element, if any.
     ///
     /// #   Deviation
     ///
     /// It is not possible to return a mutable reference, safely.
-    pub fn peek_prev(&self) -> Option<&T> { self.peek_prev_node().map(|node| &node.borrow(self.token).value) }
+    pub fn peek_prev(&self) -> Option<&T> {
+        self.peek_prev_node().map(|node| &node.borrow(self.token).value)
+    }
 
     //  Internal: returns a reference to the next GhostNode.
     fn peek_next_node(&self) -> Option<&GhostNode<'brand, T>> {
@@ -316,11 +363,19 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             (Some(prev), Some(next)) => {
                 let next_node = next.borrow(self.token).deploy();
 
-                let result_head = prev.borrow_mut(self.token).next.replace(next).expect("node.prev.next == node");
-                let result_tail = next_node.borrow_mut(self.token).prev.replace(prev).expect("node.next.prev == node");
+                let result_head = prev
+                    .borrow_mut(self.token)
+                    .next
+                    .replace(next)
+                    .expect("node.prev.next == node");
+                let result_tail = next_node
+                    .borrow_mut(self.token)
+                    .prev
+                    .replace(prev)
+                    .expect("node.next.prev == node");
 
                 (Some((head, tail)), Some((result_head, result_tail)), Some(next_node))
-            },
+            }
             //  `node` is the current head of the list.
             (None, Some(next)) => {
                 let next_node = next.borrow(self.token).deploy();
@@ -328,17 +383,15 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
                 let result_tail = next.borrow_mut(self.token).prev.take().expect("node.next.prev == node");
 
                 (Some((next, tail)), Some((head, result_tail)), Some(next_node))
-            },
+            }
             //  `node` is the current tail of the list.
             (Some(prev), None) => {
                 let result_head = prev.borrow_mut(self.token).next.take().expect("node.prev.next == node");
 
                 (Some((head, prev)), Some((result_head, tail)), None)
-            },
-            //  `node` is the only element of the list.
-            (None, None) => {
-                (None, Some((head, tail)), None)
             }
+            //  `node` is the only element of the list.
+            (None, None) => (None, Some((head, tail)), None),
         };
 
         super::retract(node, self.token);
@@ -347,7 +400,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
         self.list.length -= 1;
         self.list.head_tail = new_head_tail;
 
-        Some(TripodList { length: 1, head_tail: result_head_tail }) 
+        Some(TripodList {
+            length: 1,
+            head_tail: result_head_tail,
+        })
     }
 
     /// Inserts the elements from the given list after the current one.
@@ -383,7 +439,11 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
                 other_head_tripod.borrow_mut(self.token).prev = previous_node;
                 super::retract(other_head_tripod, self.token);
             } else {
-                let (head, tail) = self.list.head_tail.take().expect("Non-empty since self.node is non-null!");
+                let (head, tail) = self
+                    .list
+                    .head_tail
+                    .take()
+                    .expect("Non-empty since self.node is non-null!");
 
                 other_head_tripod.borrow_mut(self.token).prev = Some(tail);
                 super::retract(other_head_tripod, self.token);
@@ -415,7 +475,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             } else {
                 return;
             };
-    
+
             let other_tail_tripod = other_tail.borrow(self.token).deploy();
 
             if let Some(previous_prev) = node.borrow_mut(self.token).prev.replace(other_tail) {
@@ -431,7 +491,11 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
                 other_tail_tripod.borrow_mut(self.token).next = previous_node;
                 super::retract(other_tail_tripod, self.token);
             } else {
-                let (head, tail) = self.list.head_tail.take().expect("Non-empty since self.node is non-null!");
+                let (head, tail) = self
+                    .list
+                    .head_tail
+                    .take()
+                    .expect("Non-empty since self.node is non-null!");
 
                 other_tail_tripod.borrow_mut(self.token).next = Some(head);
                 super::retract(other_tail_tripod, self.token);
@@ -463,7 +527,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             //  node is not the tail of the current list.
             if let Some(next) = next {
                 let (head, tail) = self.list.head_tail.take().expect("non-empty, node is non-null!");
-    
+
                 let new_tail = next.borrow_mut(self.token).prev.take().expect("node.next.prev == node");
 
                 let remaining_length = self.index + 1;
@@ -472,7 +536,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
                 self.list.length = remaining_length;
                 self.list.head_tail = Some((head, new_tail));
 
-                TripodList { length: result_length, head_tail: Some((next, tail)) }
+                TripodList {
+                    length: result_length,
+                    head_tail: Some((next, tail)),
+                }
             } else {
                 TripodList::new()
             }
@@ -497,7 +564,7 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
             //  node is not the head of the current list.
             if let Some(prev) = prev {
                 let (head, tail) = self.list.head_tail.take().expect("non-empty, node is non-null!");
-    
+
                 let new_head = prev.borrow_mut(self.token).next.take().expect("node.prev.next == node");
 
                 let result_length = self.index;
@@ -507,7 +574,10 @@ impl<'a, 'brand, T> CursorMut<'a, 'brand, T> {
                 self.list.length = remaining_length;
                 self.list.head_tail = Some((new_head, tail));
 
-                TripodList { length: result_length, head_tail: Some((head, prev)) }
+                TripodList {
+                    length: result_length,
+                    head_tail: Some((head, prev)),
+                }
             } else {
                 TripodList::new()
             }
@@ -528,638 +598,681 @@ impl<'a, 'brand, T> Drop for CursorMut<'a, 'brand, T> {
 #[cfg(test)]
 mod tests {
 
-use std::fmt::Debug;
+    use std::fmt::Debug;
 
-use super::super::tests::*;
-use super::*;
+    use super::super::tests::*;
+    use super::*;
 
-#[track_caller]
-fn assert_none<'a, 'brand, T>(cursor: Cursor<'a, 'brand, T>)
-where
-    T: Debug + Eq,
-{
-    assert_eq!(None, cursor.index());
-    assert_eq!(None, cursor.current());
-    assert_eq!(None, cursor.peek_next());
-    assert_eq!(None, cursor.peek_prev());
-}
-
-#[track_caller]
-fn assert_cursor(before: &[&str], current: &str, after: &[&str], cursor: Cursor<'_, '_, String>) {
-    assert_eq!(Some(before.len()), cursor.index());
-    assert_eq!(before.last().copied(), cursor.peek_prev().map(String::as_str));
-    assert_eq!(Some(current), cursor.current().map(String::as_str));
-    assert_eq!(after.first().copied(), cursor.peek_next().map(String::as_str));
-    
-    let (actual_before, actual_after) = cursor.before_after();
-
-    assert_eq!(before, collect(actual_before));
-    assert_eq!(after, collect(actual_after));
-}
-
-#[track_caller]
-fn assert_twilight(before: &[&str], cursor: Cursor<'_, '_, String>) {
-    assert_eq!(None, cursor.index());
-    assert_eq!(before.last().copied(), cursor.peek_prev().map(String::as_str));
-    assert_eq!(None, cursor.current().map(String::as_str));
-    assert_eq!(before.first().copied(), cursor.peek_next().map(String::as_str));
-
-    let (actual_before, actual_after) = cursor.before_after();
-    let (actual_before, actual_after) = (collect(actual_before), collect(actual_after));
-
-    assert_eq!(before, actual_before);
-    assert!(actual_after.is_empty(), "{:?}", actual_after);
-}
-
-//  Creates a cursor at the specified index.
-fn place_cursor<'a, 'brand>(token: &'a mut GhostToken<'brand>, list: &'a mut TripodList<'brand, String>, at: usize)
-    -> CursorMut<'a, 'brand, String>
-{
-    assert!(at <= list.len());
-
-    let mut cursor = CursorMut::new_front(token, list);
-
-    for _ in 0..at {
-        cursor.move_next();
+    #[track_caller]
+    fn assert_none<'a, 'brand, T>(cursor: Cursor<'a, 'brand, T>)
+    where
+        T: Debug + Eq,
+    {
+        assert_eq!(None, cursor.index());
+        assert_eq!(None, cursor.current());
+        assert_eq!(None, cursor.peek_next());
+        assert_eq!(None, cursor.peek_prev());
     }
 
-    cursor
-}
+    #[track_caller]
+    fn assert_cursor(before: &[&str], current: &str, after: &[&str], cursor: Cursor<'_, '_, String>) {
+        assert_eq!(Some(before.len()), cursor.index());
+        assert_eq!(before.last().copied(), cursor.peek_prev().map(String::as_str));
+        assert_eq!(Some(current), cursor.current().map(String::as_str));
+        assert_eq!(after.first().copied(), cursor.peek_next().map(String::as_str));
 
-#[test]
-fn cursor_front_empty() {
-    //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
-        let mut cursor = Cursor::new_front(token, list);
-        assert_none(cursor);
+        let (actual_before, actual_after) = cursor.before_after();
 
-        cursor.move_next();
-        assert_none(cursor);
+        assert_eq!(before, collect(actual_before));
+        assert_eq!(after, collect(actual_after));
+    }
 
-        cursor.move_prev();
-        assert_none(cursor);
-    });
-}
+    #[track_caller]
+    fn assert_twilight(before: &[&str], cursor: Cursor<'_, '_, String>) {
+        assert_eq!(None, cursor.index());
+        assert_eq!(before.last().copied(), cursor.peek_prev().map(String::as_str));
+        assert_eq!(None, cursor.current().map(String::as_str));
+        assert_eq!(before.first().copied(), cursor.peek_next().map(String::as_str));
 
-#[test]
-fn cursor_back_empty() {
-    //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
-        let mut cursor = Cursor::new_back(token, list);
-        assert_none(cursor);
+        let (actual_before, actual_after) = cursor.before_after();
+        let (actual_before, actual_after) = (collect(actual_before), collect(actual_after));
 
-        cursor.move_next();
-        assert_none(cursor);
+        assert_eq!(before, actual_before);
+        assert!(actual_after.is_empty(), "{:?}", actual_after);
+    }
 
-        cursor.move_prev();
-        assert_none(cursor);
-    });
-}
+    //  Creates a cursor at the specified index.
+    fn place_cursor<'a, 'brand>(
+        token: &'a mut GhostToken<'brand>,
+        list: &'a mut TripodList<'brand, String>,
+        at: usize,
+    ) -> CursorMut<'a, 'brand, String> {
+        assert!(at <= list.len());
 
-#[test]
-fn cursor_move_next() {
-    with_list(create(0..4), |token, list| {
-        let mut cursor = Cursor::new_front(token, list);
-
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor);
-
-        cursor.move_next();
-
-        assert_cursor(&["0"], "1", &["2", "3"], cursor);
-
-        cursor.move_next();
-
-        assert_cursor(&["0", "1"], "2", &["3"], cursor);
-
-        cursor.move_next();
-
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor);
-
-        cursor.move_next();
-
-        assert_twilight(&["0", "1", "2", "3"], cursor);
-
-        cursor.move_next();
-
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor);
-    });
-}
-
-#[test]
-fn cursor_move_prev() {
-    with_list(create(0..4), |token, list| {
-        let mut cursor = Cursor::new_back(token, list);
-
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor);
-
-        cursor.move_prev();
-
-        assert_cursor(&["0", "1"], "2", &["3"], cursor);
-
-        cursor.move_prev();
-
-        assert_cursor(&["0"], "1", &["2", "3"], cursor);
-
-        cursor.move_prev();
-
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor);
-
-        cursor.move_prev();
-
-        assert_twilight(&["0", "1", "2", "3"], cursor);
-
-        cursor.move_prev();
-
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor);
-    });
-}
-
-#[test]
-fn cursor_mut_front_empty() {
-    //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
-        assert_none(cursor.as_cursor());
-
-        cursor.move_next();
-        assert_none(cursor.as_cursor());
-
-        cursor.move_prev();
-        assert_none(cursor.as_cursor());
-    });
-}
-
-#[test]
-fn cursor_mut_back_empty() {
-    //  Test all functions on empty list.
-    with_list::<String, _, _>(vec!(), |token, list| {
-        let mut cursor = CursorMut::new_back(token, list);
-        assert_none(cursor.as_cursor());
-
-        cursor.move_next();
-        assert_none(cursor.as_cursor());
-
-        cursor.move_prev();
-        assert_none(cursor.as_cursor());
-    });
-}
-
-#[test]
-fn cursor_mut_move_next() {
-    with_list(create(0..4), |token, list| {
         let mut cursor = CursorMut::new_front(token, list);
 
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
+        for _ in 0..at {
+            cursor.move_next();
+        }
 
-        cursor.move_next();
+        cursor
+    }
 
-        assert_cursor(&["0"], "1", &["2", "3"], cursor.as_cursor());
+    #[test]
+    fn cursor_front_empty() {
+        //  Test all functions on empty list.
+        with_list::<String, _, _>(vec![], |token, list| {
+            let mut cursor = Cursor::new_front(token, list);
+            assert_none(cursor);
 
-        cursor.move_next();
+            cursor.move_next();
+            assert_none(cursor);
 
-        assert_cursor(&["0", "1"], "2", &["3"], cursor.as_cursor());
+            cursor.move_prev();
+            assert_none(cursor);
+        });
+    }
 
-        cursor.move_next();
+    #[test]
+    fn cursor_back_empty() {
+        //  Test all functions on empty list.
+        with_list::<String, _, _>(vec![], |token, list| {
+            let mut cursor = Cursor::new_back(token, list);
+            assert_none(cursor);
 
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
+            cursor.move_next();
+            assert_none(cursor);
 
-        cursor.move_next();
+            cursor.move_prev();
+            assert_none(cursor);
+        });
+    }
 
-        assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
+    #[test]
+    fn cursor_move_next() {
+        with_list(create(0..4), |token, list| {
+            let mut cursor = Cursor::new_front(token, list);
 
-        cursor.move_next();
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor);
 
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
-    });
-}
+            cursor.move_next();
 
-#[test]
-fn cursor_mut_move_prev() {
-    with_list(create(0..4), |token, list| {
-        let mut cursor = CursorMut::new_back(token, list);
+            assert_cursor(&["0"], "1", &["2", "3"], cursor);
 
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
+            cursor.move_next();
 
-        cursor.move_prev();
+            assert_cursor(&["0", "1"], "2", &["3"], cursor);
 
-        assert_cursor(&["0", "1"], "2", &["3"], cursor.as_cursor());
+            cursor.move_next();
 
-        cursor.move_prev();
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor);
 
-        assert_cursor(&["0"], "1", &["2", "3"], cursor.as_cursor());
+            cursor.move_next();
 
-        cursor.move_prev();
+            assert_twilight(&["0", "1", "2", "3"], cursor);
 
-        assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
+            cursor.move_next();
 
-        cursor.move_prev();
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor);
+        });
+    }
 
-        assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
+    #[test]
+    fn cursor_move_prev() {
+        with_list(create(0..4), |token, list| {
+            let mut cursor = Cursor::new_back(token, list);
 
-        cursor.move_prev();
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor);
 
-        assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
-    });
-}
+            cursor.move_prev();
 
-#[track_caller]
-fn assert_insert_after(list: Vec<String>, element: String, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+            assert_cursor(&["0", "1"], "2", &["3"], cursor);
 
-        cursor.insert_after(element);
+            cursor.move_prev();
 
-        assert_cursor(before, current, after, cursor.as_cursor());
-    });
-}
+            assert_cursor(&["0"], "1", &["2", "3"], cursor);
 
-#[test]
-fn cursor_mut_insert_after() {
-    assert_insert_after(create(0..4), "4".to_string(), 0, &[], "0", &["4", "1", "2", "3"]);
+            cursor.move_prev();
 
-    assert_insert_after(create(0..4), "4".to_string(), 1, &["0"], "1", &["4", "2", "3"]);
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor);
 
-    assert_insert_after(create(0..4), "4".to_string(), 2, &["0", "1"], "2", &["4", "3"]);
+            cursor.move_prev();
 
-    assert_insert_after(create(0..4), "4".to_string(), 3, &["0", "1", "2"], "3", &["4"]);
+            assert_twilight(&["0", "1", "2", "3"], cursor);
 
-    //  Special case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            cursor.move_prev();
 
-        cursor.insert_after("4".to_string());
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor);
+        });
+    }
 
-        assert_twilight(&["4"], cursor.as_cursor());
-    });
+    #[test]
+    fn cursor_mut_front_empty() {
+        //  Test all functions on empty list.
+        with_list::<String, _, _>(vec![], |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
+            assert_none(cursor.as_cursor());
 
-    //  Special case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            cursor.move_next();
+            assert_none(cursor.as_cursor());
 
-        cursor.insert_after("4".to_string());
+            cursor.move_prev();
+            assert_none(cursor.as_cursor());
+        });
+    }
 
-        assert_twilight(&["4", "0", "1", "2", "3"], cursor.as_cursor());
-    });
-}
+    #[test]
+    fn cursor_mut_back_empty() {
+        //  Test all functions on empty list.
+        with_list::<String, _, _>(vec![], |token, list| {
+            let mut cursor = CursorMut::new_back(token, list);
+            assert_none(cursor.as_cursor());
 
-#[track_caller]
-fn assert_insert_before(list: Vec<String>, element: String, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+            cursor.move_next();
+            assert_none(cursor.as_cursor());
 
-        cursor.insert_before(element);
+            cursor.move_prev();
+            assert_none(cursor.as_cursor());
+        });
+    }
 
-        assert_cursor(before, current, after, cursor.as_cursor());
-    });
-}
+    #[test]
+    fn cursor_mut_move_next() {
+        with_list(create(0..4), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
 
-#[test]
-fn cursor_mut_insert_before() {
-    assert_insert_before(create(0..4), "4".to_string(), 0, &["4"], "0", &["1", "2", "3"]);
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
 
-    assert_insert_before(create(0..4), "4".to_string(), 1, &["0", "4"], "1", &["2", "3"]);
+            cursor.move_next();
 
-    assert_insert_before(create(0..4), "4".to_string(), 2, &["0", "1", "4"], "2", &["3"]);
+            assert_cursor(&["0"], "1", &["2", "3"], cursor.as_cursor());
 
-    assert_insert_before(create(0..4), "4".to_string(), 3, &["0", "1", "2", "4"], "3", &[]);
+            cursor.move_next();
 
-    //  Special case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            assert_cursor(&["0", "1"], "2", &["3"], cursor.as_cursor());
 
-        cursor.insert_before("4".to_string());
+            cursor.move_next();
 
-        assert_twilight(&["4"], cursor.as_cursor());
-    });
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
 
-    //  Special case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            cursor.move_next();
 
-        cursor.insert_before("4".to_string());
+            assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
 
-        assert_twilight(&["0", "1", "2", "3", "4"], cursor.as_cursor());
-    });
-}
+            cursor.move_next();
 
-#[track_caller]
-fn assert_splice_after(list: Vec<String>, other: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list_duo(list, other, |token, list, other| {
-        let mut cursor = place_cursor(token, list, at);
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
+        });
+    }
 
-        cursor.splice_after(other);
-        assert!(other.is_empty(), "{} elements!", other.len());
+    #[test]
+    fn cursor_mut_move_prev() {
+        with_list(create(0..4), |token, list| {
+            let mut cursor = CursorMut::new_back(token, list);
 
-        assert_cursor(before, current, after, cursor.as_cursor());
-    });
-}
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
 
-#[track_caller]
-fn assert_splice_after_twilight(list: Vec<String>, other: Vec<String>, before: &[&str]) {
-    with_list_duo(list, other, |token, list, other| {
-        let mut cursor = place_cursor(token, list, list.len());
+            cursor.move_prev();
 
-        cursor.splice_after(other);
-        assert!(other.is_empty(), "{} elements!", other.len());
+            assert_cursor(&["0", "1"], "2", &["3"], cursor.as_cursor());
 
-        assert_twilight(before, cursor.as_cursor());
-    });
-}
+            cursor.move_prev();
 
-#[test]
-fn cursor_mut_splice_after() {
-    //  Empty spliced
-    {
-        assert_splice_after(create(0..4), create(0..0), 0, &[], "0", &["1", "2", "3"]);
-        assert_splice_after(create(0..4), create(0..0), 1, &["0"], "1", &["2", "3"]);
-        assert_splice_after(create(0..4), create(0..0), 2, &["0", "1"], "2", &["3"]);
-        assert_splice_after(create(0..4), create(0..0), 3, &["0", "1", "2"], "3", &[]);
+            assert_cursor(&["0"], "1", &["2", "3"], cursor.as_cursor());
+
+            cursor.move_prev();
+
+            assert_cursor(&[], "0", &["1", "2", "3"], cursor.as_cursor());
+
+            cursor.move_prev();
+
+            assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
+
+            cursor.move_prev();
+
+            assert_cursor(&["0", "1", "2"], "3", &[], cursor.as_cursor());
+        });
+    }
+
+    #[track_caller]
+    fn assert_insert_after(
+        list: Vec<String>,
+        element: String,
+        at: usize,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
+
+            cursor.insert_after(element);
+
+            assert_cursor(before, current, after, cursor.as_cursor());
+        });
+    }
+
+    #[test]
+    fn cursor_mut_insert_after() {
+        assert_insert_after(create(0..4), "4".to_string(), 0, &[], "0", &["4", "1", "2", "3"]);
+
+        assert_insert_after(create(0..4), "4".to_string(), 1, &["0"], "1", &["4", "2", "3"]);
+
+        assert_insert_after(create(0..4), "4".to_string(), 2, &["0", "1"], "2", &["4", "3"]);
+
+        assert_insert_after(create(0..4), "4".to_string(), 3, &["0", "1", "2"], "3", &["4"]);
 
         //  Special case: "empty"
-        assert_splice_after_twilight(create(0..0), create(0..0), &[]);
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
+
+            cursor.insert_after("4".to_string());
+
+            assert_twilight(&["4"], cursor.as_cursor());
+        });
 
         //  Special case: "twilight"
-        assert_splice_after_twilight(create(0..4), create(0..0), &["0", "1", "2", "3"]);
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
+
+            cursor.insert_after("4".to_string());
+
+            assert_twilight(&["4", "0", "1", "2", "3"], cursor.as_cursor());
+        });
     }
 
-    //  Single-element spliced
-    //  See insert_after.
+    #[track_caller]
+    fn assert_insert_before(
+        list: Vec<String>,
+        element: String,
+        at: usize,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
 
-    //  Multi-elements spliced
-    {
-        assert_splice_after(create(0..4), create(4..7), 0, &[], "0", &["4", "5", "6", "1", "2", "3"]);
-        assert_splice_after(create(0..4), create(4..7), 1, &["0"], "1", &["4", "5", "6", "2", "3"]);
-        assert_splice_after(create(0..4), create(4..7), 2, &["0", "1"], "2", &["4", "5", "6", "3"]);
-        assert_splice_after(create(0..4), create(4..7), 3, &["0", "1", "2"], "3", &["4", "5", "6"]);
+            cursor.insert_before(element);
+
+            assert_cursor(before, current, after, cursor.as_cursor());
+        });
+    }
+
+    #[test]
+    fn cursor_mut_insert_before() {
+        assert_insert_before(create(0..4), "4".to_string(), 0, &["4"], "0", &["1", "2", "3"]);
+
+        assert_insert_before(create(0..4), "4".to_string(), 1, &["0", "4"], "1", &["2", "3"]);
+
+        assert_insert_before(create(0..4), "4".to_string(), 2, &["0", "1", "4"], "2", &["3"]);
+
+        assert_insert_before(create(0..4), "4".to_string(), 3, &["0", "1", "2", "4"], "3", &[]);
 
         //  Special case: "empty"
-        assert_splice_after_twilight(create(0..0), create(4..7), &["4", "5", "6"]);
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
+
+            cursor.insert_before("4".to_string());
+
+            assert_twilight(&["4"], cursor.as_cursor());
+        });
 
         //  Special case: "twilight"
-        assert_splice_after_twilight(create(0..4), create(4..7), &["4", "5", "6", "0", "1", "2", "3"]);
-    }
-}
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
 
-#[track_caller]
-fn assert_splice_before(list: Vec<String>, other: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list_duo(list, other, |token, list, other| {
-        let mut cursor = place_cursor(token, list, at);
+            cursor.insert_before("4".to_string());
 
-        cursor.splice_before(other);
-        assert!(other.is_empty(), "{} elements!", other.len());
-
-        assert_cursor(before, current, after, cursor.as_cursor());
-    });
-}
-
-#[track_caller]
-fn assert_splice_before_twilight(list: Vec<String>, other: Vec<String>, before: &[&str]) {
-    with_list_duo(list, other, |token, list, other| {
-        let mut cursor = place_cursor(token, list, list.len());
-
-        cursor.splice_before(other);
-        assert!(other.is_empty(), "{} elements!", other.len());
-
-        assert_twilight(before, cursor.as_cursor());
-    });
-}
-
-#[test]
-fn cursor_mut_splice_before() {
-    //  Empty spliced
-    {
-        assert_splice_before(create(0..4), create(0..0), 0, &[], "0", &["1", "2", "3"]);
-        assert_splice_before(create(0..4), create(0..0), 1, &["0"], "1", &["2", "3"]);
-        assert_splice_before(create(0..4), create(0..0), 2, &["0", "1"], "2", &["3"]);
-        assert_splice_before(create(0..4), create(0..0), 3, &["0", "1", "2"], "3", &[]);
-
-        //  Special case: "empty"
-        assert_splice_before_twilight(create(0..0), create(0..0), &[]);
-
-        //  Special case: "twilight"
-        assert_splice_before_twilight(create(0..4), create(0..0), &["0", "1", "2", "3"]);
+            assert_twilight(&["0", "1", "2", "3", "4"], cursor.as_cursor());
+        });
     }
 
-    //  Single-element spliced
-    //  See insert_after.
+    #[track_caller]
+    fn assert_splice_after(
+        list: Vec<String>,
+        other: Vec<String>,
+        at: usize,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        with_list_duo(list, other, |token, list, other| {
+            let mut cursor = place_cursor(token, list, at);
 
-    //  Multi-elements spliced
-    {
-        assert_splice_before(create(0..4), create(4..7), 0, &["4", "5", "6"], "0", &["1", "2", "3"]);
-        assert_splice_before(create(0..4), create(4..7), 1, &["0", "4", "5", "6"], "1", &["2", "3"]);
-        assert_splice_before(create(0..4), create(4..7), 2, &["0", "1", "4", "5", "6"], "2", &["3"]);
-        assert_splice_before(create(0..4), create(4..7), 3, &["0", "1", "2", "4", "5", "6"], "3", &[]);
+            cursor.splice_after(other);
+            assert!(other.is_empty(), "{} elements!", other.len());
 
-        //  Special case: "empty"
-        assert_splice_before_twilight(create(0..0), create(4..7), &["4", "5", "6"]);
-
-        //  Special case: "twilight"
-        assert_splice_before_twilight(create(0..4), create(4..7), &["0", "1", "2", "3", "4", "5", "6"]);
+            assert_cursor(before, current, after, cursor.as_cursor());
+        });
     }
-}
 
-#[track_caller]
-fn assert_remove_current(list: Vec<String>, at: usize, result: Option<&str>, before: &[&str], current: &str, after: &[&str]) {
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+    #[track_caller]
+    fn assert_splice_after_twilight(list: Vec<String>, other: Vec<String>, before: &[&str]) {
+        with_list_duo(list, other, |token, list, other| {
+            let mut cursor = place_cursor(token, list, list.len());
+
+            cursor.splice_after(other);
+            assert!(other.is_empty(), "{} elements!", other.len());
+
+            assert_twilight(before, cursor.as_cursor());
+        });
+    }
+
+    #[test]
+    fn cursor_mut_splice_after() {
+        //  Empty spliced
+        {
+            assert_splice_after(create(0..4), create(0..0), 0, &[], "0", &["1", "2", "3"]);
+            assert_splice_after(create(0..4), create(0..0), 1, &["0"], "1", &["2", "3"]);
+            assert_splice_after(create(0..4), create(0..0), 2, &["0", "1"], "2", &["3"]);
+            assert_splice_after(create(0..4), create(0..0), 3, &["0", "1", "2"], "3", &[]);
+
+            //  Special case: "empty"
+            assert_splice_after_twilight(create(0..0), create(0..0), &[]);
+
+            //  Special case: "twilight"
+            assert_splice_after_twilight(create(0..4), create(0..0), &["0", "1", "2", "3"]);
+        }
+
+        //  Single-element spliced
+        //  See insert_after.
+
+        //  Multi-elements spliced
+        {
+            assert_splice_after(create(0..4), create(4..7), 0, &[], "0", &["4", "5", "6", "1", "2", "3"]);
+            assert_splice_after(create(0..4), create(4..7), 1, &["0"], "1", &["4", "5", "6", "2", "3"]);
+            assert_splice_after(create(0..4), create(4..7), 2, &["0", "1"], "2", &["4", "5", "6", "3"]);
+            assert_splice_after(create(0..4), create(4..7), 3, &["0", "1", "2"], "3", &["4", "5", "6"]);
+
+            //  Special case: "empty"
+            assert_splice_after_twilight(create(0..0), create(4..7), &["4", "5", "6"]);
+
+            //  Special case: "twilight"
+            assert_splice_after_twilight(create(0..4), create(4..7), &["4", "5", "6", "0", "1", "2", "3"]);
+        }
+    }
+
+    #[track_caller]
+    fn assert_splice_before(
+        list: Vec<String>,
+        other: Vec<String>,
+        at: usize,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        with_list_duo(list, other, |token, list, other| {
+            let mut cursor = place_cursor(token, list, at);
+
+            cursor.splice_before(other);
+            assert!(other.is_empty(), "{} elements!", other.len());
+
+            assert_cursor(before, current, after, cursor.as_cursor());
+        });
+    }
+
+    #[track_caller]
+    fn assert_splice_before_twilight(list: Vec<String>, other: Vec<String>, before: &[&str]) {
+        with_list_duo(list, other, |token, list, other| {
+            let mut cursor = place_cursor(token, list, list.len());
+
+            cursor.splice_before(other);
+            assert!(other.is_empty(), "{} elements!", other.len());
+
+            assert_twilight(before, cursor.as_cursor());
+        });
+    }
+
+    #[test]
+    fn cursor_mut_splice_before() {
+        //  Empty spliced
+        {
+            assert_splice_before(create(0..4), create(0..0), 0, &[], "0", &["1", "2", "3"]);
+            assert_splice_before(create(0..4), create(0..0), 1, &["0"], "1", &["2", "3"]);
+            assert_splice_before(create(0..4), create(0..0), 2, &["0", "1"], "2", &["3"]);
+            assert_splice_before(create(0..4), create(0..0), 3, &["0", "1", "2"], "3", &[]);
+
+            //  Special case: "empty"
+            assert_splice_before_twilight(create(0..0), create(0..0), &[]);
+
+            //  Special case: "twilight"
+            assert_splice_before_twilight(create(0..4), create(0..0), &["0", "1", "2", "3"]);
+        }
+
+        //  Single-element spliced
+        //  See insert_after.
+
+        //  Multi-elements spliced
+        {
+            assert_splice_before(create(0..4), create(4..7), 0, &["4", "5", "6"], "0", &["1", "2", "3"]);
+            assert_splice_before(create(0..4), create(4..7), 1, &["0", "4", "5", "6"], "1", &["2", "3"]);
+            assert_splice_before(create(0..4), create(4..7), 2, &["0", "1", "4", "5", "6"], "2", &["3"]);
+            assert_splice_before(create(0..4), create(4..7), 3, &["0", "1", "2", "4", "5", "6"], "3", &[]);
+
+            //  Special case: "empty"
+            assert_splice_before_twilight(create(0..0), create(4..7), &["4", "5", "6"]);
+
+            //  Special case: "twilight"
+            assert_splice_before_twilight(create(0..4), create(4..7), &["0", "1", "2", "3", "4", "5", "6"]);
+        }
+    }
+
+    #[track_caller]
+    fn assert_remove_current(
+        list: Vec<String>,
+        at: usize,
+        result: Option<&str>,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
+
+            let actual = cursor.remove_current();
+            assert_eq!(result, actual.as_ref().map(String::as_str));
 
-        let actual = cursor.remove_current();
-        assert_eq!(result, actual.as_ref().map(String::as_str));
+            assert_cursor(before, current, after, cursor.as_cursor());
+        });
+    }
 
-        assert_cursor(before, current, after, cursor.as_cursor());
-    });
-}
+    #[test]
+    fn cursor_mut_remove_current() {
+        assert_remove_current(create(0..4), 0, Some("0"), &[], "1", &["2", "3"]);
+        assert_remove_current(create(0..4), 1, Some("1"), &["0"], "2", &["3"]);
+        assert_remove_current(create(0..4), 2, Some("2"), &["0", "1"], "3", &[]);
 
-#[test]
-fn cursor_mut_remove_current() {
-    assert_remove_current(create(0..4), 0, Some("0"), &[], "1", &["2", "3"]);
-    assert_remove_current(create(0..4), 1, Some("1"), &["0"], "2", &["3"]);
-    assert_remove_current(create(0..4), 2, Some("2"), &["0", "1"], "3", &[]);
+        //  Special-case: "empty"
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
 
-    //  Special-case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            let actual = cursor.remove_current();
+            assert_eq!(None, actual);
 
-        let actual = cursor.remove_current();
-        assert_eq!(None, actual);
+            assert_twilight(&[], cursor.as_cursor());
+        });
 
-        assert_twilight(&[], cursor.as_cursor());
-    });
+        //  Special-case: "twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
 
-    //  Special-case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            let actual = cursor.remove_current();
+            assert_eq!(None, actual);
 
-        let actual = cursor.remove_current();
-        assert_eq!(None, actual);
+            assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
+        });
 
-        assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
-    });
+        //  Special-case: "next twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 3);
 
-    //  Special-case: "next twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 3);
+            let actual = cursor.remove_current();
+            assert_eq!(Some("3"), actual.as_ref().map(String::as_str));
 
-        let actual = cursor.remove_current();
-        assert_eq!(Some("3"), actual.as_ref().map(String::as_str));
+            assert_twilight(&["0", "1", "2"], cursor.as_cursor());
+        });
+    }
 
-        assert_twilight(&["0", "1", "2"], cursor.as_cursor());
-    });
-}
+    #[track_caller]
+    fn assert_remove_current_as_list(
+        list: Vec<String>,
+        at: usize,
+        result: Option<&str>,
+        before: &[&str],
+        current: &str,
+        after: &[&str],
+    ) {
+        let result: Vec<_> = result.iter().copied().collect();
 
-#[track_caller]
-fn assert_remove_current_as_list(list: Vec<String>, at: usize, result: Option<&str>, before: &[&str], current: &str, after: &[&str]) {
-    let result: Vec<_> = result.iter().copied().collect();
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
 
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+            let actual = cursor.remove_current_as_list();
 
-        let actual = cursor.remove_current_as_list();
+            assert_cursor(before, current, after, cursor.as_cursor());
 
-        assert_cursor(before, current, after, cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(&result, token, actual.expect("Some"));
+        });
+    }
 
-        assert_list(&result, token, actual.expect("Some"));
-    });
-}
+    #[test]
+    fn cursor_mut_remove_current_as_list() {
+        assert_remove_current_as_list(create(0..4), 0, Some("0"), &[], "1", &["2", "3"]);
+        assert_remove_current_as_list(create(0..4), 1, Some("1"), &["0"], "2", &["3"]);
+        assert_remove_current_as_list(create(0..4), 2, Some("2"), &["0", "1"], "3", &[]);
 
-#[test]
-fn cursor_mut_remove_current_as_list() {
-    assert_remove_current_as_list(create(0..4), 0, Some("0"), &[], "1", &["2", "3"]);
-    assert_remove_current_as_list(create(0..4), 1, Some("1"), &["0"], "2", &["3"]);
-    assert_remove_current_as_list(create(0..4), 2, Some("2"), &["0", "1"], "3", &[]);
+        //  Special-case: "empty"
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
 
-    //  Special-case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            let actual = cursor.remove_current_as_list();
+            assert!(actual.is_none());
 
-        let actual = cursor.remove_current_as_list();
-        assert!(actual.is_none());
+            assert_twilight(&[], cursor.as_cursor());
+        });
 
-        assert_twilight(&[], cursor.as_cursor());
-    });
+        //  Special-case: "twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
 
-    //  Special-case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            let actual = cursor.remove_current_as_list();
+            assert!(actual.is_none());
 
-        let actual = cursor.remove_current_as_list();
-        assert!(actual.is_none());
+            assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
+        });
 
-        assert_twilight(&["0", "1", "2", "3"], cursor.as_cursor());
-    });
+        //  Special-case: "next twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 3);
 
-    //  Special-case: "next twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 3);
+            let actual = cursor.remove_current_as_list();
 
-        let actual = cursor.remove_current_as_list();
+            assert_twilight(&["0", "1", "2"], cursor.as_cursor());
 
-        assert_twilight(&["0", "1", "2"], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(&["3"], token, actual.expect("Some"));
+        });
+    }
 
-        assert_list(&["3"], token, actual.expect("Some"));
-    });
-}
+    #[track_caller]
+    fn assert_split_after(list: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
 
-#[track_caller]
-fn assert_split_after(list: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+            let actual = cursor.split_after();
 
-        let actual = cursor.split_after();
+            assert_cursor(before, current, &[], cursor.as_cursor());
 
-        assert_cursor(before, current, &[], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(after, token, actual);
+        });
+    }
 
-        assert_list(after, token, actual);
-    });
-}
+    #[test]
+    fn cursor_mut_split_after() {
+        assert_split_after(create(0..4), 0, &[], "0", &["1", "2", "3"]);
+        assert_split_after(create(0..4), 1, &["0"], "1", &["2", "3"]);
+        assert_split_after(create(0..4), 2, &["0", "1"], "2", &["3"]);
+        assert_split_after(create(0..4), 3, &["0", "1", "2"], "3", &[]);
 
-#[test]
-fn cursor_mut_split_after() {
-    assert_split_after(create(0..4), 0, &[], "0", &["1", "2", "3"]);
-    assert_split_after(create(0..4), 1, &["0"], "1", &["2", "3"]);
-    assert_split_after(create(0..4), 2, &["0", "1"], "2", &["3"]);
-    assert_split_after(create(0..4), 3, &["0", "1", "2"], "3", &[]);
+        //  Special-case: "empty"
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
 
-    //  Special-case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            let actual = cursor.split_after();
 
-        let actual = cursor.split_after();
+            assert_twilight(&[], cursor.as_cursor());
 
-        assert_twilight(&[], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(&[], token, actual);
+        });
 
-        assert_list(&[], token, actual);
-    });
+        //  Special-case: "twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
 
-    //  Special-case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            let actual = cursor.split_after();
 
-        let actual = cursor.split_after();
+            assert_twilight(&[], cursor.as_cursor());
 
-        assert_twilight(&[], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(&["0", "1", "2", "3"], token, actual);
+        });
+    }
 
-        assert_list(&["0", "1", "2", "3"], token, actual);
-    });
-}
+    #[track_caller]
+    fn assert_split_before(list: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
+        with_list(list, |token, list| {
+            let mut cursor = place_cursor(token, list, at);
 
-#[track_caller]
-fn assert_split_before(list: Vec<String>, at: usize, before: &[&str], current: &str, after: &[&str]) {
-    with_list(list, |token, list| {
-        let mut cursor = place_cursor(token, list, at);
+            let actual = cursor.split_before();
 
-        let actual = cursor.split_before();
+            assert_cursor(&[], current, &after, cursor.as_cursor());
 
-        assert_cursor(&[], current, &after, cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(before, token, actual);
+        });
+    }
 
-        assert_list(before, token, actual);
-    });
-}
+    #[test]
+    fn cursor_mut_split_before() {
+        assert_split_before(create(0..4), 0, &[], "0", &["1", "2", "3"]);
+        assert_split_before(create(0..4), 1, &["0"], "1", &["2", "3"]);
+        assert_split_before(create(0..4), 2, &["0", "1"], "2", &["3"]);
+        assert_split_before(create(0..4), 3, &["0", "1", "2"], "3", &[]);
 
-#[test]
-fn cursor_mut_split_before() {
-    assert_split_before(create(0..4), 0, &[], "0", &["1", "2", "3"]);
-    assert_split_before(create(0..4), 1, &["0"], "1", &["2", "3"]);
-    assert_split_before(create(0..4), 2, &["0", "1"], "2", &["3"]);
-    assert_split_before(create(0..4), 3, &["0", "1", "2"], "3", &[]);
+        //  Special-case: "empty"
+        with_list(create(0..0), |token, list| {
+            let mut cursor = CursorMut::new_front(token, list);
 
-    //  Special-case: "empty"
-    with_list(create(0..0), |token, list| {
-        let mut cursor = CursorMut::new_front(token, list);
+            let actual = cursor.split_before();
 
-        let actual = cursor.split_before();
+            assert_twilight(&[], cursor.as_cursor());
 
-        assert_twilight(&[], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
+            assert_list(&[], token, actual);
+        });
 
-        assert_list(&[], token, actual);
-    });
+        //  Special-case: "twilight"
+        with_list(create(0..4), |token, list| {
+            let mut cursor = place_cursor(token, list, 4);
 
-    //  Special-case: "twilight"
-    with_list(create(0..4), |token, list| {
-        let mut cursor = place_cursor(token, list, 4);
+            let actual = cursor.split_before();
 
-        let actual = cursor.split_before();
+            assert_twilight(&[], cursor.as_cursor());
 
-        assert_twilight(&[], cursor.as_cursor());
+            mem::drop(cursor);
 
-        mem::drop(cursor);
-
-        assert_list(&["0", "1", "2", "3"], token, actual);
-    });
-}
-
+            assert_list(&["0", "1", "2", "3"], token, actual);
+        });
+    }
 } // mod tests

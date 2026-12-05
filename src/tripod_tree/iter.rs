@@ -1,7 +1,4 @@
-use core::{
-    mem,
-    ops::Range,
-};
+use core::{mem, ops::Range};
 
 use ghost_cell::GhostToken;
 
@@ -19,14 +16,14 @@ impl<'a, 'brand, T> Iter<'a, 'brand, T> {
         let range = 0..tree.len(token);
         let cursor = tree.cursor(token);
 
-        Self { range, cursor, }
+        Self { range, cursor }
     }
 
     /// Creates a new instance, iterating over the specified range of the tree.
     pub fn range(token: &'a GhostToken<'brand>, tree: &'a TripodTree<'brand, T>, range: Range<usize>) -> Self {
         let cursor = tree.cursor(token);
 
-        Self { range, cursor, }
+        Self { range, cursor }
     }
 
     //  Internal; converts position to element.
@@ -45,9 +42,13 @@ impl<'a, 'brand, T> Iterator for Iter<'a, 'brand, T> {
         next.and_then(|index| self.at(index))
     }
 
-    fn size_hint(&self) -> (usize, Option<usize>) { self.range.size_hint() }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.range.size_hint()
+    }
 
-    fn count(self) -> usize { self.range.count() }
+    fn count(self) -> usize {
+        self.range.count()
+    }
 
     fn last(mut self) -> Option<Self::Item> {
         let range = mem::replace(&mut self.range, 0..0);
@@ -74,128 +75,143 @@ impl<'a, 'brand, T> DoubleEndedIterator for Iter<'a, 'brand, T> {
 }
 
 impl<'a, 'brand, T> Clone for Iter<'a, 'brand, T> {
-    fn clone(&self) -> Self { Self { range: self.range.clone(), cursor: self.cursor, } }
+    fn clone(&self) -> Self {
+        Self {
+            range: self.range.clone(),
+            cursor: self.cursor,
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
 
-use super::super::tests::*;
+    use super::super::tests::*;
 
-const TREE: &[&str] = &["8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F"];
+    const TREE: &[&str] = &[
+        "8", "4", "C", "2", "6", "A", "E", "1", "3", "5", "7", "9", "B", "D", "F",
+    ];
 
-#[test]
-fn iter_range() {
-    with_tree(TREE, |token, tree| {
-        eprintln!("===== Full Range =====");
+    #[test]
+    fn iter_range() {
+        with_tree(TREE, |token, tree| {
+            eprintln!("===== Full Range =====");
 
-        let iter = tree.iter_range(.., token);
+            let iter = tree.iter_range(.., token);
 
-        let collected: Vec<&str> = iter.map(String::as_str).collect();
+            let collected: Vec<&str> = iter.map(String::as_str).collect();
 
-        assert_eq!(&["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..], collected);
-    });
+            assert_eq!(
+                &["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..],
+                collected
+            );
+        });
 
-    with_tree(TREE, |token, tree| {
-        eprintln!("===== RangeTo =====");
+        with_tree(TREE, |token, tree| {
+            eprintln!("===== RangeTo =====");
 
-        let iter = tree.iter_range(..7, token);
+            let iter = tree.iter_range(..7, token);
 
-        let collected: Vec<&str> = iter.map(String::as_str).collect();
+            let collected: Vec<&str> = iter.map(String::as_str).collect();
 
-        assert_eq!(&["1", "2", "3", "4", "5", "6", "7"][..], collected);
-    });
+            assert_eq!(&["1", "2", "3", "4", "5", "6", "7"][..], collected);
+        });
 
-    with_tree(TREE, |token, tree| {
-        eprintln!("===== RangeFrom =====");
+        with_tree(TREE, |token, tree| {
+            eprintln!("===== RangeFrom =====");
 
-        let iter = tree.iter_range(7.., token);
+            let iter = tree.iter_range(7.., token);
 
-        let collected: Vec<&str> = iter.map(String::as_str).collect();
+            let collected: Vec<&str> = iter.map(String::as_str).collect();
 
-        assert_eq!(&["8", "9", "A", "B", "C", "D", "E", "F"][..], collected);
-    });
+            assert_eq!(&["8", "9", "A", "B", "C", "D", "E", "F"][..], collected);
+        });
 
-    with_tree(TREE, |token, tree| {
-        eprintln!("===== Range =====");
+        with_tree(TREE, |token, tree| {
+            eprintln!("===== Range =====");
 
-        let iter = tree.iter_range(5..9, token);
+            let iter = tree.iter_range(5..9, token);
 
-        let collected: Vec<&str> = iter.map(String::as_str).collect();
+            let collected: Vec<&str> = iter.map(String::as_str).collect();
 
-        assert_eq!(&["6", "7", "8", "9"][..], collected);
-    });
-}
+            assert_eq!(&["6", "7", "8", "9"][..], collected);
+        });
+    }
 
-#[test]
-fn iter_next() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_next() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        let collected: Vec<&str> = iter.map(String::as_str).collect();
+            let collected: Vec<&str> = iter.map(String::as_str).collect();
 
-        assert_eq!(&["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..], collected);
-    });
-}
+            assert_eq!(
+                &["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"][..],
+                collected
+            );
+        });
+    }
 
-#[test]
-fn iter_size_hint() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_size_hint() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        assert_eq!((15, Some(15)), iter.size_hint());
-    });
-}
+            assert_eq!((15, Some(15)), iter.size_hint());
+        });
+    }
 
-#[test]
-fn iter_count() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_count() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        assert_eq!(15, iter.count());
-    });
-}
+            assert_eq!(15, iter.count());
+        });
+    }
 
-#[test]
-fn iter_last() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_last() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        assert_eq!(Some("F"), iter.last().map(String::as_str));
-    });
-}
+            assert_eq!(Some("F"), iter.last().map(String::as_str));
+        });
+    }
 
-#[test]
-fn iter_nth() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_nth() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        let collected: Vec<&str> = iter.step_by(3).map(String::as_str).collect();
+            let collected: Vec<&str> = iter.step_by(3).map(String::as_str).collect();
 
-        assert_eq!(&["1", "4", "7", "A", "D"][..], collected);
-    });
-}
+            assert_eq!(&["1", "4", "7", "A", "D"][..], collected);
+        });
+    }
 
-#[test]
-fn iter_next_back() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_next_back() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        let collected: Vec<&str> = iter.rev().map(String::as_str).collect();
+            let collected: Vec<&str> = iter.rev().map(String::as_str).collect();
 
-        assert_eq!(&["F", "E", "D", "C", "B", "A", "9", "8", "7", "6", "5", "4", "3", "2", "1"][..], collected);
-    });
-}
+            assert_eq!(
+                &["F", "E", "D", "C", "B", "A", "9", "8", "7", "6", "5", "4", "3", "2", "1"][..],
+                collected
+            );
+        });
+    }
 
-#[test]
-fn iter_nth_back() {
-    with_tree(TREE, |token, tree| {
-        let iter = tree.iter(token);
+    #[test]
+    fn iter_nth_back() {
+        with_tree(TREE, |token, tree| {
+            let iter = tree.iter(token);
 
-        let collected: Vec<&str> = iter.rev().step_by(3).map(String::as_str).collect();
+            let collected: Vec<&str> = iter.rev().step_by(3).map(String::as_str).collect();
 
-        assert_eq!(&["F", "C", "9", "6", "3"][..], collected);
-    });
-}
-
+            assert_eq!(&["F", "C", "9", "6", "3"][..], collected);
+        });
+    }
 } // mod tests

@@ -3,11 +3,11 @@
 //! A number of operations normally implemented by traits cannot be successfully implemented on this collection due to
 //! the requirement of supplying the GhostToken externally.
 
-mod iter;
 mod cursor;
+mod iter;
 
-pub use iter::Iter;
 pub use cursor::Cursor;
+pub use iter::Iter;
 
 #[cfg(feature = "experimental-ghost-cursor")]
 pub use cursor::CursorMut;
@@ -30,7 +30,9 @@ pub struct LinkedList<'brand, T> {
 
 impl<'brand, T> LinkedList<'brand, T> {
     /// Creates an empty list.
-    pub const fn new() -> Self { Self { head_tail: None } }
+    pub const fn new() -> Self {
+        Self { head_tail: None }
+    }
 
     /// Creates an iterator over self.
     pub fn iter<'a>(&'a self, token: &'a GhostToken<'brand>) -> Iter<'a, 'brand, T> {
@@ -48,7 +50,9 @@ impl<'brand, T> LinkedList<'brand, T> {
     }
 
     /// Returns whether the list is empty, or not.
-    pub fn is_empty(&self) -> bool { self.head_tail.is_none() }
+    pub fn is_empty(&self) -> bool {
+        self.head_tail.is_none()
+    }
 
     /// Returns the number of elements of the list.
     ///
@@ -57,7 +61,9 @@ impl<'brand, T> LinkedList<'brand, T> {
     /// This operation is O(N).
     ///
     /// Maintaining a separate length field is incompatible with arbitrary splits at a given cursor position.
-    pub fn len(&self, token: &GhostToken<'brand>) -> usize { self.iter(token).count() }
+    pub fn len(&self, token: &GhostToken<'brand>) -> usize {
+        self.iter(token).count()
+    }
 
     /// Clears the list, making it empty.
     ///
@@ -70,30 +76,26 @@ impl<'brand, T> LinkedList<'brand, T> {
 
     /// Returns a reference to the first element, if any.
     pub fn front<'a>(&'a self, token: &'a GhostToken<'brand>) -> Option<&'a T> {
-        self.head_tail.as_ref().map(|(head, _)| {
-            &head.borrow(token).value
-        })
+        self.head_tail.as_ref().map(|(head, _)| &head.borrow(token).value)
     }
 
     /// Returns a mutable reference to the first element, if any.
     pub fn front_mut<'a>(&'a mut self, token: &'a mut GhostToken<'brand>) -> Option<&'a mut T> {
-        self.head_tail.as_mut().map(move |(head, _)| {
-            &mut head.borrow_mut(token).value
-        })
+        self.head_tail
+            .as_mut()
+            .map(move |(head, _)| &mut head.borrow_mut(token).value)
     }
 
     /// Returns a reference to the last element, if any.
     pub fn back<'a>(&'a self, token: &'a GhostToken<'brand>) -> Option<&'a T> {
-        self.head_tail.as_ref().map(|(_, tail)| {
-            &tail.borrow(token).value
-        })
+        self.head_tail.as_ref().map(|(_, tail)| &tail.borrow(token).value)
     }
 
     /// Returns a mutable reference to the last element, if any.
     pub fn back_mut<'a>(&'a mut self, token: &'a mut GhostToken<'brand>) -> Option<&'a mut T> {
-        self.head_tail.as_mut().map(move |(_, tail)| {
-            &mut tail.borrow_mut(token).value
-        })
+        self.head_tail
+            .as_mut()
+            .map(move |(_, tail)| &mut tail.borrow_mut(token).value)
     }
 
     /// Prepends the given element at the front of the list.
@@ -121,9 +123,15 @@ impl<'brand, T> LinkedList<'brand, T> {
             return Some(Self::into_inner(head, tail));
         }
 
-        let next = head.borrow_mut(token).next.take()
+        let next = head
+            .borrow_mut(token)
+            .next
+            .take()
             .expect("Non-tail should have a next node");
-        let other_head = next.borrow_mut(token).prev.take()
+        let other_head = next
+            .borrow_mut(token)
+            .prev
+            .take()
             .expect("Non-head should have a previous node");
 
         self.head_tail = Some((next, tail));
@@ -156,9 +164,15 @@ impl<'brand, T> LinkedList<'brand, T> {
             return Some(Self::into_inner(head, tail));
         }
 
-        let prev = tail.borrow_mut(token).prev.take()
+        let prev = tail
+            .borrow_mut(token)
+            .prev
+            .take()
             .expect("Non-head should have a previous node");
-        let other_tail = prev.borrow_mut(token).next.take()
+        let other_tail = prev
+            .borrow_mut(token)
+            .next
+            .take()
             .expect("Non-tail should have a next node");
 
         self.head_tail = Some((head, prev));
@@ -167,7 +181,11 @@ impl<'brand, T> LinkedList<'brand, T> {
     }
 
     fn new_halves(value: T) -> (HalfNodePtr<'brand, T>, HalfNodePtr<'brand, T>) {
-        let node = Node { value, prev: None, next: None, };
+        let node = Node {
+            value,
+            prev: None,
+            next: None,
+        };
         let full = FullNodePtr::new(GhostNode::new(node));
 
         StaticRc::split::<1, 1>(full)
@@ -210,16 +228,21 @@ impl<'brand, T> LinkedList<'brand, T> {
 
             mid_tail.borrow_mut(token).next = Some(mid_head);
 
-            let previous = static_rc::lift_with_mut(Some(mid_tail), token, |mid_tail: &Option<HalfNodePtr<'brand, T>>, token| {
-                let mut cursor = GhostCursor::new(token, Some(mid_tail.as_ref().unwrap()));
+            let previous = static_rc::lift_with_mut(
+                Some(mid_tail),
+                token,
+                |mid_tail: &Option<HalfNodePtr<'brand, T>>, token| {
+                    let mut cursor = GhostCursor::new(token, Some(mid_tail.as_ref().unwrap()));
 
-                cursor.move_mut(|mid_tail| mid_tail.next.as_ref().map(core::borrow::Borrow::borrow))
-                    .expect("mid_tail.next was just set!");
+                    cursor
+                        .move_mut(|mid_tail| mid_tail.next.as_ref().map(core::borrow::Borrow::borrow))
+                        .expect("mid_tail.next was just set!");
 
-                let mid_head = cursor.into_inner().expect("mid_head was just computed!");
+                    let mid_head = cursor.into_inner().expect("mid_head was just computed!");
 
-                &mut mid_head.prev
-            });
+                    &mut mid_head.prev
+                },
+            );
 
             debug_assert!(previous.is_none(), "mid_head should not have had any previous!");
 
@@ -311,11 +334,12 @@ impl<'brand, T> LinkedList<'brand, T> {
 
         result
     }
-
 }
 
 impl<'brand, T> Default for LinkedList<'brand, T> {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 //
@@ -335,27 +359,26 @@ type FullNodePtr<'brand, T> = StaticRc<GhostNode<'brand, T>, 2, 2>;
 #[cfg(test)]
 mod tests {
 
-use std::panic::{self, AssertUnwindSafe};
+    use std::panic::{self, AssertUnwindSafe};
 
-use super::*;
+    use super::*;
 
-pub(crate) fn with_list<T, R, F>(initial: Vec<T>, fun: F) -> R
-where
-    F: for<'brand> FnOnce(&mut GhostToken<'brand>, &mut LinkedList<'brand, T>) -> R,
-{
-    GhostToken::new(|mut token| {
-        let mut list = LinkedList::new();
-        
-        for value in initial {
-            list.push_back(value, &mut token);
-        }
+    pub(crate) fn with_list<T, R, F>(initial: Vec<T>, fun: F) -> R
+    where
+        F: for<'brand> FnOnce(&mut GhostToken<'brand>, &mut LinkedList<'brand, T>) -> R,
+    {
+        GhostToken::new(|mut token| {
+            let mut list = LinkedList::new();
 
-        let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut list)));
+            for value in initial {
+                list.push_back(value, &mut token);
+            }
 
-        list.clear(&mut token);
+            let result = panic::catch_unwind(AssertUnwindSafe(|| fun(&mut token, &mut list)));
 
-        result.expect("No Panic")
-    })
-}
+            list.clear(&mut token);
 
+            result.expect("No Panic")
+        })
+    }
 } // mod tests
